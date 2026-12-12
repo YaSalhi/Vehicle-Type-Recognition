@@ -1,0 +1,26 @@
+# Données locales et volumineuses
+data/raw/**
+!data/raw/**/.gitkeep
+data/interim/**
+!data/interim/**/.gitkeep
+data/processed/**
+!data/processed/**/.gitkeep
+
+# Modèles expérimentaux et artefacts locaux
+models/experiments/**
+!models/experiments/.gitkeep
+
+# Environnements et caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+
+# Journaux et secrets
+*.log
+.env
+.DS_Store
+Thumbs.db

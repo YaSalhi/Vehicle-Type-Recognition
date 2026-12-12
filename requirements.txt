@@ -1,0 +1,11 @@
+# Dépendances proposées — à figer collectivement avec des versions testées
+numpy
+opencv-python
+scikit-learn
+pandas
+matplotlib
+seaborn
+joblib
+streamlit
+jupyter
+pytest
