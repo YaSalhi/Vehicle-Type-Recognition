@@ -12,24 +12,56 @@ La vidéo et la webcam, si elles sont développées, fournissent une succession 
 
 | Étape | Producteur | Consommateur | Contrat à respecter |
 |---|---|---|---|
-| Lecture dataset | Membre 1 | Prétraitement / entraînement | Image lisible et label présent |
-| Prétraitement | Membre 1 | Extracteur DCT | Image de taille fixe, niveaux de gris ou représentation convenue, type numérique cohérent |
+| Lecture dataset | Membre 1 | Prétraitement / entraînement | Image lisible et label présent. `get_data` renvoie `(X, y)` pour `train`, `val` et `test`, selon `data/metadata/dataset_split.csv` |
+| Prétraitement | Membre 1 | Extracteur DCT | Tableau numpy `float32` de forme `(64, 64, 1)` (H, W, C), niveaux de gris, valeurs dans [0, 1]. Lot : `(N, 64, 64, 1)`. Voir §2 bis |
 | Extraction DCT | Membre 2 | Entraînement / prédiction | Vecteur unidimensionnel de dimension constante et ordre des coefficients constant |
-| Étiquettes | Membre 1 | Membre 2 | Noms de classes stables selon `class_mapping.json` |
+| Étiquettes | Membre 1 | Membre 2 | Noms de classes stables selon `data/metadata/class_mapping.json` ; `y` est un tableau `int64` d'indices de ce mapping |
 | Pipeline modèle | Membre 2 | Membre 3 | Un seul artefact chargeable contenant toutes les étapes apprises nécessaires, y compris la standardisation et le SVM |
 | Prédiction | Membre 2 / service modèle | Application Membre 3 | Classe retournée appartenant au mapping documenté ; score/confiance uniquement si sa signification est expliquée |
 | Interface | Membre 3 | Utilisateur | Entrée acceptée, classe affichée, erreur d'entrée gérée clairement |
 
+## 2 bis. Interfaces Python fournies par le Membre 1
+
+> Proposé le 14/12/2026, **à valider par les trois membres**. Le code de référence est dans `src/data/` et `src/preprocessing/`, et il est testé par `tests/test_data_loader.py` et `tests/test_preprocessing.py`.
+
+```python
+from src.data import get_data, load_class_mapping
+from src.preprocessing import preprocess_image, load_and_preprocess, IMG_SIZE
+
+# Entraînement / évaluation (Membre 2)
+data = get_data("data/raw/Dataset_Vehicles")
+X_train, y_train = data["train"]   # (3355, 64, 64, 1) float32 dans [0, 1], (3355,) int64
+X_val,   y_val   = data["val"]     # (720, 64, 64, 1)
+X_test,  y_test  = data["test"]    # (720, 64, 64, 1) : réservé à l'évaluation finale
+class_names = data["class_names"]  # = load_class_mapping() ; class_names[y] = nom
+
+# Prédiction (Membre 3) : une image PIL -> même format qu'à l'entraînement
+x = preprocess_image(pil_image)    # (64, 64, 1) float32
+x = load_and_preprocess("photo.jpg")
+```
+
+**Règles :**
+- L'application, la vidéo et la webcam **appellent `preprocess_image`**, sans réimplémenter le prétraitement. Le redimensionnement d'OpenCV (`cv2.resize`) ne donne pas les mêmes pixels que celui de PIL, et les coefficients DCT seraient différents.
+- **Les images OpenCV sont en BGR.** Avant l'appel, il faut les convertir : `Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))`. Sinon, la conversion en gris pondère le rouge et le bleu à l'envers.
+- **Pour une ROI**, on recadre d'abord la zone du véhicule dans l'image d'origine, puis on passe ce recadrage à `preprocess_image`.
+- **Les labels utilisés sont les indices de `class_mapping.json`.** Le nom d'une classe s'obtient avec `load_class_mapping()[indice]`.
+
 ## 3. Paramètres qui doivent être identiques
 
-- Taille d'image utilisée pour l'entraînement et l'inférence.
-- Conversion en niveaux de gris ou choix de canaux.
-- Méthode de redimensionnement.
-- Normalisation des pixels si utilisée.
-- Taille et sélection du bloc de coefficients DCT.
-- Ordre d'aplatissement des coefficients.
-- Standardisation ajustée sur les données d'entraînement uniquement.
-- Ordre et noms des classes.
+Valeurs actuelles (proposées, à valider ; décisions D002 et D003) :
+
+| Paramètre | Valeur | Où elle est définie |
+|---|---|---|
+| Taille d'image | 64 × 64 px (`size = (largeur, hauteur)`) | `IMG_SIZE`, `src/preprocessing/image_preprocessor.py` |
+| Conversion couleur | Niveaux de gris, PIL `convert("L")` (L = 0,299 R + 0,587 G + 0,114 B) | `to_grayscale` |
+| Méthode de redimensionnement | PIL `Image.BILINEAR`, seulement si la taille diffère | `resize` |
+| Normalisation des pixels | `float32`, division par 255, valeurs dans [0, 1] | `normalize` |
+| Taille et sélection du bloc DCT | À compléter (Membre 2) | `src/features/dct_extractor.py` |
+| Ordre d'aplatissement des coefficients | À compléter (Membre 2) | `src/features/dct_extractor.py` |
+| Standardisation | Ajustée sur `train` uniquement, incluse dans le pipeline sauvegardé | Membre 2 |
+| Ordre et noms des classes | 0 `bike`, 1 `car`, 2 `juggernaut`, 3 `minibus`, 4 `pickup`, 5 `truck` | `data/metadata/class_mapping.json` |
+
+Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il oblige à réentraîner le modèle.
 
 ## 4. Découpage des données et prévention des fuites
 
@@ -38,19 +70,25 @@ La vidéo et la webcam, si elles sont développées, fournissent une succession 
 - Toute transformation qui apprend des paramètres (par exemple standardisation) est ajustée sur train seulement.
 - Les décisions de split doivent être reproductibles et enregistrées dans `data/metadata/`.
 
+**Application actuelle :**
+- **Split fixe** dans `data/metadata/dataset_split.csv` : stratifié, 70/15/15, graine 42, soit 3 355 train, 720 val et 720 test. Il est fait après le retrait des 5 doublons exacts. Le fichier est relu tel quel par `get_data` : ne pas le régénérer une fois les expériences commencées.
+- **Aucun doublon exact entre ensembles.** C'est vérifié par `tests/test_data_loader.py`.
+- **Risque restant :** les images viennent d'une même caméra et n'ont pas d'identifiant de séquence. Des images quasi identiques, prises à des instants proches, peuvent se trouver dans des ensembles différents (par exemple car59 et car60). Ce risque est à mentionner dans le rapport.
+- **Métadonnées :** source, nettoyage et effectifs sont dans `data/metadata/dataset_info.json`.
+
 ## 5. Configuration initiale à décider
 
 | Paramètre | Décision de l'équipe |
 |---|---|
-| Dataset principal | À compléter |
-| Classes retenues | À compléter |
-| Taille d'entrée | À compléter |
-| Conversion couleur | À compléter |
-| Sélections DCT comparées | À compléter |
-| Noyaux SVM | À compléter |
-| Stratégie de validation | À compléter |
-| Format du modèle final | À compléter |
-| Extension vidéo/webcam | Oui / Non / À décider |
+| Dataset principal | Proposé : Zenodo 6634554 (Tas et al., 2022), voir `data/metadata/dataset_info.json` (D001, à valider) |
+| Classes retenues | Proposé : les 6 classes, voir `data/metadata/class_mapping.json` (D002, à valider) |
+| Taille d'entrée | Proposé : 64 × 64 px (D003, à valider) |
+| Conversion couleur | Proposé : niveaux de gris, 1 canal (D003, à valider) |
+| Sélections DCT comparées | À compléter (Membre 2) |
+| Noyaux SVM | À compléter (Membre 2) |
+| Stratégie de validation | Proposé : réglage des paramètres sur `train` et `val` ; `test` utilisé une seule fois, pour l'évaluation finale (Membre 2 à confirmer) |
+| Format du modèle final | À compléter (Membre 2) |
+| Extension vidéo/webcam | À décider |
 
 ## 6. Critère d'intégration
 

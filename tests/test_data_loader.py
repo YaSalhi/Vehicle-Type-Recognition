@@ -296,6 +296,35 @@ def test_split_officiel_stratifie(split_officiel):
     assert (counts["val"] == 120).all() and (counts["test"] == 120).all()
 
 
+@pytest.fixture(scope="module")
+def dataset_info():
+    path = PROJECT_ROOT / "data" / "metadata" / "dataset_info.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_dataset_info_coherent_avec_le_split(dataset_info, split_officiel):
+    split = dataset_info["split"]
+    assert dataset_info["nettoyage"]["images_conservees"] == len(split_officiel)
+    assert split["effectifs"] == split_officiel["split"].value_counts().to_dict()
+    par_classe = pd.crosstab(split_officiel["label"], split_officiel["split"])
+    for label, effectifs in split["effectifs_par_classe"].items():
+        assert effectifs == {s: int(par_classe.loc[label, s]) for s in ("train", "val", "test")}
+
+
+def test_dataset_info_coherent_avec_le_mapping(dataset_info):
+    classes = dataset_info["classes"]
+    assert classes["nombre"] == len(load_class_mapping(CLASS_MAPPING_JSON))
+    assert sorted(classes["images_par_classe_brutes"]) == sorted(load_class_mapping(CLASS_MAPPING_JSON))
+
+
+def test_dataset_info_doublons_retires_absents_du_split(dataset_info, split_officiel):
+    detail = dataset_info["nettoyage"]["detail_doublons"]
+    assert len(detail) == dataset_info["nettoyage"]["doublons_exacts_retires"]
+    chemins = set(split_officiel["path"])
+    for paire in detail:
+        assert paire["garde"] in chemins and paire["retire"] not in chemins
+
+
 # ==========================================================================
 # 3. Vrai dataset (ignoré s'il est absent)
 # ==========================================================================
