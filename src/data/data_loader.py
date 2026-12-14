@@ -25,6 +25,9 @@ from src.preprocessing import IMG_EXTS, IMG_SIZE, load_and_preprocess
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SPLITS_CSV = PROJECT_ROOT / "data" / "metadata" / "dataset_split.csv"
 CLASS_MAPPING_JSON = PROJECT_ROOT / "data" / "metadata" / "class_mapping.json"
+PROCESSED_ROOT = PROJECT_ROOT / "data" / "processed"
+# Nom du split dans dataset_split.csv -> dossier dans data/processed/
+PROCESSED_DIRS = {"train": "train", "val": "validation", "test": "test"}
 
 
 def list_images(root: str | Path) -> pd.DataFrame:
@@ -136,3 +139,58 @@ def get_data(
             df[df["split"] == name], class_names, size, grayscale, do_normalize
         )
     return out
+
+
+# --------------------------------------------------------------------------
+# Données prétraitées sauvegardées (data/processed/<train|validation|test>/)
+# --------------------------------------------------------------------------
+def _processed_file(split: str, processed_root: str | Path) -> Path:
+    alias = {"validation": "val"}
+    split = alias.get(split, split)
+    if split not in PROCESSED_DIRS:
+        raise ValueError(f"split inconnu : {split!r} (train, val/validation ou test)")
+    return Path(processed_root) / PROCESSED_DIRS[split] / "arrays.npz"
+
+
+def save_processed(
+    split: str,
+    X: np.ndarray,
+    y: np.ndarray,
+    paths: list[str],
+    class_names: list[str],
+    processed_root: str | Path = PROCESSED_ROOT,
+) -> Path:
+    """Écrit X, y, chemins (relatifs au dataset) et noms de classes en .npz."""
+    out = _processed_file(split, processed_root)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out, X=X, y=y, paths=np.array(paths, dtype=str), class_names=np.array(class_names, dtype=str)
+    )
+    return out
+
+
+def load_processed(
+    split: str,
+    processed_root: str | Path = PROCESSED_ROOT,
+    class_mapping_json: str | Path = CLASS_MAPPING_JSON,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Charge (X, y) d'un split déjà prétraité : rapide, sans relire les images.
+
+    split : "train", "val" (ou "validation") ou "test".
+    Mêmes tableaux que get_data(...)[split]. Les fichiers sont créés par
+    `python scripts/prepare_dataset.py --export`.
+    """
+    path = _processed_file(split, processed_root)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} introuvable : lancer `python scripts/prepare_dataset.py --export`"
+        )
+    with np.load(path) as data:
+        X, y, saved_classes = data["X"], data["y"], data["class_names"].tolist()
+    expected = load_class_mapping(class_mapping_json)
+    if saved_classes != expected:
+        raise ValueError(
+            f"{path} a été exporté avec les classes {saved_classes}, "
+            f"différentes de {class_mapping_json} ({expected}) : relancer l'export"
+        )
+    return X, y

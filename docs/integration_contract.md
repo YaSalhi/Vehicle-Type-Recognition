@@ -12,7 +12,7 @@ La vidéo et la webcam, si elles sont développées, fournissent une succession 
 
 | Étape | Producteur | Consommateur | Contrat à respecter |
 |---|---|---|---|
-| Lecture dataset | Membre 1 | Prétraitement / entraînement | Image lisible et label présent. `get_data` renvoie `(X, y)` pour `train`, `val` et `test`, selon `data/metadata/dataset_split.csv` |
+| Lecture dataset | Membre 1 | Prétraitement / entraînement | Image lisible et label présent. `load_processed(split)` (ou `get_data`) renvoie `(X, y)` pour `train`, `val` et `test`, selon `data/metadata/dataset_split.csv` |
 | Prétraitement | Membre 1 | Extracteur DCT | Tableau numpy `float32` de forme `(64, 64, 1)` (H, W, C), niveaux de gris, valeurs dans [0, 1]. Lot : `(N, 64, 64, 1)`. Voir §2 bis |
 | Extraction DCT | Membre 2 | Entraînement / prédiction | Vecteur unidimensionnel de dimension constante et ordre des coefficients constant |
 | Étiquettes | Membre 1 | Membre 2 | Noms de classes stables selon `data/metadata/class_mapping.json` ; `y` est un tableau `int64` d'indices de ce mapping |
@@ -25,10 +25,17 @@ La vidéo et la webcam, si elles sont développées, fournissent une succession 
 > Proposé le 14/12/2026, **à valider par les trois membres**. Le code de référence est dans `src/data/` et `src/preprocessing/`, et il est testé par `tests/test_data_loader.py` et `tests/test_preprocessing.py`.
 
 ```python
-from src.data import get_data, load_class_mapping
+from src.data import get_data, load_processed, load_class_mapping
 from src.preprocessing import preprocess_image, load_and_preprocess, IMG_SIZE
 
-# Entraînement / évaluation (Membre 2)
+# Entraînement / évaluation (Membre 2) : entrée officielle = données prétraitées
+# (créées une fois par membre avec `python scripts/prepare_dataset.py --export`)
+X_train, y_train = load_processed("train")       # (3355, 64, 64, 1) float32, (3355,) int64
+X_val,   y_val   = load_processed("val")         # (720, 64, 64, 1)
+X_test,  y_test  = load_processed("test")        # réservé à l'évaluation finale
+class_names = load_class_mapping()               # class_names[y] = nom
+
+# Équivalent, en relisant les images brutes (mêmes tableaux)
 data = get_data("data/raw/Dataset_Vehicles")
 X_train, y_train = data["train"]   # (3355, 64, 64, 1) float32 dans [0, 1], (3355,) int64
 X_val,   y_val   = data["val"]     # (720, 64, 64, 1)
@@ -39,6 +46,18 @@ class_names = data["class_names"]  # = load_class_mapping() ; class_names[y] = n
 x = preprocess_image(pil_image)    # (64, 64, 1) float32
 x = load_and_preprocess("photo.jpg")
 ```
+
+**Données prétraitées (`data/processed/`)** :
+
+| Fichier | Contenu |
+|---|---|
+| `data/processed/train/arrays.npz` | `X` (3355, 64, 64, 1) float32 dans [0, 1] · `y` (3355,) int64 · `paths` (chemins relatifs à `data/raw/Dataset_Vehicles`) · `class_names` |
+| `data/processed/validation/arrays.npz` | idem, 720 images |
+| `data/processed/test/arrays.npz` | idem, 720 images |
+
+- **Ces fichiers ne sont pas versionnés** (`.gitignore`). Chaque membre les régénère avec `python scripts/prepare_dataset.py --export`, et le résultat est identique pour tous : il est fixé par le split et le mapping versionnés.
+- **`load_processed` vérifie l'export :** il refuse un fichier exporté avec des classes différentes de `class_mapping.json`. Le message demande alors de relancer l'export.
+- **Après tout changement du prétraitement, du split ou du mapping, il faut relancer `--export`.** Un test (`tests/test_data_loader.py`) vérifie que l'export est identique à `get_data`.
 
 **Règles :**
 - L'application, la vidéo et la webcam **appellent `preprocess_image`**, sans réimplémenter le prétraitement. Le redimensionnement d'OpenCV (`cv2.resize`) ne donne pas les mêmes pixels que celui de PIL, et les coefficients DCT seraient différents.
@@ -84,6 +103,7 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 | Classes retenues | Proposé : les 6 classes, voir `data/metadata/class_mapping.json` (D002, à valider) |
 | Taille d'entrée | Proposé : 64 × 64 px (D003, à valider) |
 | Conversion couleur | Proposé : niveaux de gris, 1 canal (D003, à valider) |
+| Données prétraitées | Proposé : `.npz` dans `data/processed/<train\|validation\|test>/`, lus avec `load_processed` ; non versionnés, régénérés par `prepare_dataset.py --export` (D006, à valider) |
 | Sélections DCT comparées | À compléter (Membre 2) |
 | Noyaux SVM | À compléter (Membre 2) |
 | Stratégie de validation | Proposé : réglage des paramètres sur `train` et `val` ; `test` utilisé une seule fois, pour l'évaluation finale (Membre 2 à confirmer) |

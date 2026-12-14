@@ -27,8 +27,10 @@ from src.data import (
     list_images,
     load_arrays,
     load_class_mapping,
+    load_processed,
     load_splits,
     save_class_mapping,
+    save_processed,
     save_splits,
     split_dataset,
 )
@@ -256,6 +258,41 @@ def test_get_data_options_transmises(dataset, meta):
     assert X.shape[1:] == (32, 32, 3) and X.dtype == np.uint8
 
 
+def test_save_et_load_processed_aller_retour(dataset, tmp_path):
+    mapping = tmp_path / "mapping.json"
+    save_class_mapping(CLASSES, mapping)
+    df = list_images(dataset)
+    X, y = load_arrays(df, CLASSES)
+    out = save_processed("val", X, y, list(df["path"]), CLASSES, tmp_path / "processed")
+
+    assert out == tmp_path / "processed" / "validation" / "arrays.npz"
+    for nom in ("val", "validation"):  # les deux noms sont acceptés
+        X2, y2 = load_processed(nom, tmp_path / "processed", mapping)
+        np.testing.assert_array_equal(X2, X)
+        np.testing.assert_array_equal(y2, y)
+        assert X2.dtype == np.float32 and y2.dtype == np.int64
+
+
+def test_load_processed_fichier_absent_indique_la_commande(tmp_path):
+    with pytest.raises(FileNotFoundError, match="prepare_dataset.py --export"):
+        load_processed("train", tmp_path)
+
+
+def test_load_processed_split_inconnu(tmp_path):
+    with pytest.raises(ValueError):
+        load_processed("entrainement", tmp_path)
+
+
+def test_load_processed_refuse_un_export_obsolete(dataset, tmp_path):
+    df = list_images(dataset)
+    X, y = load_arrays(df, CLASSES)
+    save_processed("train", X, y, list(df["path"]), CLASSES, tmp_path / "processed")
+    mapping = tmp_path / "mapping.json"
+    save_class_mapping(["truck", "car", "bike"], mapping)  # le mapping a changé depuis l'export
+    with pytest.raises(ValueError, match="relancer l'export"):
+        load_processed("train", tmp_path / "processed", mapping)
+
+
 def test_class_distribution(dataset):
     dist = class_distribution(list_images(dataset))
     assert list(dist.index) == CLASSES
@@ -352,3 +389,16 @@ def test_vrai_dataset_get_data():
     assert data["train"][0].shape == (3355, 64, 64, 1)
     assert data["val"][0].shape == (720, 64, 64, 1)
     assert data["test"][0].shape == (720, 64, 64, 1)
+
+
+@pytest.mark.skipif(
+    not (PROJECT_ROOT / "data" / "processed" / "test" / "arrays.npz").exists(),
+    reason="export absent (python scripts/prepare_dataset.py --export)",
+)
+@needs_real_data
+def test_vrai_export_identique_a_get_data():
+    data = get_data(REAL_ROOT)
+    for split in ("train", "val", "test"):
+        X, y = load_processed(split)
+        np.testing.assert_array_equal(X, data[split][0])
+        np.testing.assert_array_equal(y, data[split][1])

@@ -34,10 +34,10 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-import numpy as np  # noqa: E402
-
 from src.data import (  # noqa: E402
     CLASS_MAPPING_JSON,
+    PROCESSED_DIRS,
+    PROCESSED_ROOT,
     SPLITS_CSV,
     clean_dataset,
     file_md5,
@@ -46,14 +46,13 @@ from src.data import (  # noqa: E402
     load_class_mapping,
     load_splits,
     save_class_mapping,
+    save_processed,
     save_splits,
     split_dataset,
 )
 
 DATASET_INFO = PROJECT_ROOT / "data" / "metadata" / "dataset_info.json"
 RAW_ROOT = PROJECT_ROOT / "data" / "raw" / "Dataset_Vehicles"
-PROCESSED_ROOT = PROJECT_ROOT / "data" / "processed"
-EXPORT_DIRS = {"train": "train", "val": "validation", "test": "test"}
 
 
 class PreparationError(Exception):
@@ -199,13 +198,11 @@ def verify(root: Path, splits_csv: Path, mapping_json: Path) -> list[str]:
 def export_arrays(root: Path, splits_csv: Path, mapping_json: Path, out_root: Path) -> None:
     split = load_splits(splits_csv, root)
     classes = load_class_mapping(mapping_json)
-    for name, folder in EXPORT_DIRS.items():
+    for name in PROCESSED_DIRS:
         part = split[split["split"] == name]
         X, y = load_arrays(part, classes)
         rel_paths = [Path(p).relative_to(root).as_posix() for p in part["path"]]
-        out = out_root / folder / "arrays.npz"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(out, X=X, y=y, paths=np.array(rel_paths), class_names=np.array(classes))
+        out = save_processed(name, X, y, rel_paths, classes, out_root)
         print(f"[export] {shown(out)} : X={X.shape} {X.dtype}, y={y.shape}")
 
 
