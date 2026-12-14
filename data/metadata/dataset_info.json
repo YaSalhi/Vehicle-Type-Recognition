@@ -22,7 +22,7 @@
   },
   "installation_locale": {
     "chemin": "data/raw/Dataset_Vehicles",
-    "instructions": "Extraire l'archive, renommer 'Dataset (Vehicles)' en 'Dataset_Vehicles' et le placer dans data/raw/. Dossier non versionné.",
+    "instructions": "python scripts/prepare_dataset.py --download (téléchargement, vérification du MD5, extraction et contrôle du split). À la main : extraire l'archive, renommer 'Dataset (Vehicles)' en 'Dataset_Vehicles' et le placer dans data/raw/. Dossier non versionné.",
     "structure": "un dossier par classe : <classe>/<classe><n>.jpg, n de 1 à 800"
   },
   "origine_des_images": "Véhicules recadrés à la main dans les images d'une caméra de surveillance fixe filmant une place à Konya (Turquie), en faible luminosité et par météo variée. Pas d'identifiant de séquence ni de véhicule.",
