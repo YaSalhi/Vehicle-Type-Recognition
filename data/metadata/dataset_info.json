@@ -1,0 +1,77 @@
+{
+  "nom": "A Dataset Containing Tiny and Low Quality Images for Vehicle Classification",
+  "source": {
+    "depot": "Zenodo",
+    "record": 6634554,
+    "url": "https://zenodo.org/records/6634554",
+    "doi": "10.5281/zenodo.6634554",
+    "date_publication": "2022-06-11",
+    "auteurs": ["Sumeyra Tas", "Ozgen Sari", "Yaser Dalveren", "Senol Pazar", "Ali Kara", "Mohammad Derawi"],
+    "licence": "CC-BY-4.0",
+    "citation": "Tas, S. et al. Deep Learning-Based Vehicle Classification for Low Quality Images. Sensors 2022, 22(13), 4740. doi:10.3390/s22134740",
+    "archive": {
+      "fichier": "Dataset (Vehicles).rar",
+      "taille_octets": 28978626,
+      "md5": "a823506109b7e0fcd063551bfea18a59",
+      "dossier_extrait": "Dataset (Vehicles)"
+    },
+    "a_ne_pas_confondre": {
+      "record": 8282760,
+      "raison": "Autre version (2023) : images différentes sous les mêmes noms, classe orthographiée 'jaggernaut', 62 doublons exacts. Incompatible avec dataset_split.csv."
+    }
+  },
+  "installation_locale": {
+    "chemin": "data/raw/Dataset_Vehicles",
+    "instructions": "python scripts/prepare_dataset.py --download (téléchargement, vérification du MD5, extraction et contrôle du split). À la main : extraire l'archive, renommer 'Dataset (Vehicles)' en 'Dataset_Vehicles' et le placer dans data/raw/. Dossier non versionné.",
+    "structure": "un dossier par classe : <classe>/<classe><n>.jpg, n de 1 à 800"
+  },
+  "origine_des_images": "Véhicules recadrés à la main dans les images d'une caméra de surveillance fixe filmant une place à Konya (Turquie), en faible luminosité et par météo variée. Pas d'identifiant de séquence ni de véhicule.",
+  "annotation": "étiquette de classe uniquement, donnée par le nom du dossier",
+  "images": {
+    "nombre_total": 4800,
+    "largeur": 100,
+    "hauteur": 100,
+    "mode": "RGB",
+    "format": "JPEG",
+    "dpi_annonce": 96,
+    "remarque": "Les 96 dpi viennent de la description des auteurs : ils ne sont pas enregistrés dans les fichiers JPEG."
+  },
+  "classes": {
+    "nombre": 6,
+    "mapping": "data/metadata/class_mapping.json",
+    "images_par_classe_brutes": {"bike": 800, "car": 800, "juggernaut": 800, "minibus": 800, "pickup": 800, "truck": 800}
+  },
+  "nettoyage": {
+    "fonction": "src.data.data_cleaner.clean_dataset",
+    "images_corrompues": 0,
+    "doublons_exacts_retires": 5,
+    "detail_doublons": [
+      {"garde": "truck/truck1.jpg", "retire": "truck/truck653.jpg"},
+      {"garde": "truck/truck112.jpg", "retire": "truck/truck654.jpg"},
+      {"garde": "truck/truck642.jpg", "retire": "truck/truck665.jpg"},
+      {"garde": "truck/truck643.jpg", "retire": "truck/truck666.jpg"},
+      {"garde": "truck/truck644.jpg", "retire": "truck/truck669.jpg"}
+    ],
+    "labels_contradictoires": 0,
+    "quasi_doublons": "149 candidats par hash perceptuel (average hash 8x8), faux positifs pour la plupart ; une paire très proche, car59 / car60, conservée.",
+    "images_conservees": 4795
+  },
+  "split": {
+    "fichier": "data/metadata/dataset_split.csv",
+    "colonnes": ["path", "label", "split"],
+    "chemins": "relatifs à data/raw/Dataset_Vehicles, format posix",
+    "methode": "stratifié par classe (sklearn train_test_split), après nettoyage",
+    "graine": 42,
+    "proportions": {"train": 0.70, "val": 0.15, "test": 0.15},
+    "effectifs": {"train": 3355, "val": 720, "test": 720},
+    "effectifs_par_classe": {
+      "bike":       {"train": 560, "val": 120, "test": 120},
+      "car":        {"train": 560, "val": 120, "test": 120},
+      "juggernaut": {"train": 560, "val": 120, "test": 120},
+      "minibus":    {"train": 560, "val": 120, "test": 120},
+      "pickup":     {"train": 560, "val": 120, "test": 120},
+      "truck":      {"train": 555, "val": 120, "test": 120}
+    }
+  },
+  "documentation": "docs/dataset_selection.md"
+}
