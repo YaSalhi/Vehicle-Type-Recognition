@@ -1,7 +1,7 @@
 """Fonctions de prétraitement et de contrôle qualité des images.
 
-Dataset : "Tiny and Low Quality Vehicle Images" (Zenodo, 4 800 images,
-6 classes, 100x100 px).
+Dataset : "A Dataset Containing Tiny and Low Quality Images for Vehicle
+Classification" (Zenodo 6634554, 4 800 images, 6 classes, 100x100 px).
 """
 from __future__ import annotations
 
