@@ -1,0 +1,8 @@
+label,train,val,test,total
+bike,560,120,120,800
+car,560,120,120,800
+juggernaut,560,120,120,800
+minibus,560,120,120,800
+pickup,560,120,120,800
+truck,555,120,120,795
+TOTAL,3355,720,720,4795
