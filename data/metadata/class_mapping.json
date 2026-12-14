@@ -1,0 +1,10 @@
+{
+  "classes": {
+    "0": "bike",
+    "1": "car",
+    "2": "juggernaut",
+    "3": "minibus",
+    "4": "pickup",
+    "5": "truck"
+  }
+}
