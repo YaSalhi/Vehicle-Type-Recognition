@@ -16,7 +16,7 @@
 - **Résolution et formats :** 100 × 100 px, 96 dpi, RGB, JPEG.
 - **Images extraites de vidéos ?** Oui. Les véhicules ont été recadrés à la main dans les images d'une caméra de surveillance qui filme une place à Konya (Turquie), selon l'article.
 - **Identifiants de séquence ou de véhicule disponibles ?** Non. Les fichiers sont seulement numérotés par classe (`bike1.jpg` … `bike800.jpg`).
-- **Contraintes de téléchargement :** archive RAR de 29 Mo à extraire avec 7-Zip ou WinRAR. Renommer le dossier extrait `Dataset (Vehicles)` en `Dataset_Vehicles` et le placer dans `data/raw/Dataset_Vehicles/` : c'est le chemin utilisé par le code et par `data/splits.csv`. Le dossier `data/raw/` n'est pas versionné.
+- **Contraintes de téléchargement :** archive RAR de 29 Mo à extraire avec 7-Zip ou WinRAR. Renommer le dossier extrait `Dataset (Vehicles)` en `Dataset_Vehicles` et le placer dans `data/raw/Dataset_Vehicles/` : c'est le chemin utilisé par le code et par `data/metadata/dataset_split.csv`. Le dossier `data/raw/` n'est pas versionné.
 
 ### À ne pas confondre : enregistrement Zenodo 8282760
 
@@ -26,7 +26,7 @@ Les mêmes auteurs ont publié en 2023 un autre enregistrement, *A Dataset Conta
 - la classe y est orthographiée `jaggernaut` ;
 - elle contient 62 doublons exacts au lieu de 5.
 
-Avec cette version, `data/splits.csv` ne correspond plus aux images : 11 paires de doublons se retrouveraient à la fois en train et en test.
+Avec cette version, `data/metadata/dataset_split.csv` ne correspond plus aux images : 11 paires de doublons se retrouveraient à la fois en train et en test.
 
 ## Critères d'évaluation
 
@@ -37,7 +37,7 @@ Avec cette version, `data/splits.csv` ne correspond plus aux images : 11 paires 
 | Quantité par classe | Suffisante | 800 images par classe, 795 pour `truck` après nettoyage. Le split donne 560 images d'entraînement par classe (555 pour `truck`). |
 | Équilibre des classes | Excellent | 16,67 % par classe, pas de rééchantillonnage nécessaire ; l'accuracy est pertinente, à compléter par la matrice de confusion et le F1 par classe. |
 | Variété des angles / éclairages / fonds | Limitée | Une seule caméra fixe, donc un seul point de vue et un même fond. Faible luminosité et météo variées : niveau de gris moyen de 131 (pickup) à 144 (bike) selon la classe. La généralisation à d'autres caméras n'est pas garantie. |
-| Risque de doublons ou de fuite entre splits | Moyen, maîtrisé | 5 doublons exacts (tous `truck`) retirés avant le split. Les images viennent de vidéos sans identifiant de séquence : des quasi-doublons sont possibles. 149 candidats ont été trouvés par hash perceptuel, faux positifs pour la plupart ; une seule paire très proche (car59 / car60). Le split stratifié de `data/splits.csv` ne contient aucun doublon exact entre train, val et test. |
+| Risque de doublons ou de fuite entre splits | Moyen, maîtrisé | 5 doublons exacts (tous `truck`) retirés avant le split. Les images viennent de vidéos sans identifiant de séquence : des quasi-doublons sont possibles. 149 candidats ont été trouvés par hash perceptuel, faux positifs pour la plupart ; une seule paire très proche (car59 / car60). Le split stratifié de `data/metadata/dataset_split.csv` ne contient aucun doublon exact entre train, val et test. |
 | Licence compatible avec le projet | Oui | CC-BY 4.0 : usage académique autorisé, avec citation. |
 | Facilité de téléchargement et d'exploitation | Bonne | Téléchargement direct de 29 Mo sans compte, un dossier par classe, images déjà à taille fixe. |
 
