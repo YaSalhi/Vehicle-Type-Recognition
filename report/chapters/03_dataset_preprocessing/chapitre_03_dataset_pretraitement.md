@@ -170,6 +170,34 @@ Chaque image devient ainsi un tableau de forme (64, 64, 1). Pour l'ensemble d'en
 
 **Figure 3.5 — Une image d'entraînement par classe, avant (100 × 100, RGB) et après prétraitement (64 × 64, niveaux de gris, [0, 1]).**
 
+**Principe du redimensionnement.** Réduire une image revient à remplacer chaque petit groupe de pixels voisins par une moyenne, dans laquelle les pixels les plus proches comptent le plus. Le rapport entre les deux tailles est de 100 / 64 = 1,5625. Le centre du nouveau pixel numéro *i* se situe donc à la position (*i* + 0,5) × 1,5625 dans l'image d'origine. Chaque pixel d'origine reçoit un poids qui diminue avec sa distance *d* à ce centre :
+
+*poids = 1 − d / 1,5625* (et 0 si *d* dépasse 1,5625).
+
+Les poids sont ensuite divisés par leur somme, pour que leur total soit égal à 1. Le tableau 3.6 donne l'exemple du nouveau pixel numéro 10, dont le centre se situe à la position 10,5 × 1,5625 ≈ 16,41. Le pixel 15 y pèse plus que le pixel 17, car il est plus proche de ce centre.
+
+**Tableau 3.6 — Calcul des poids pour le nouveau pixel numéro 10, sur un axe**
+
+| Pixel d'origine | Position du centre | Distance *d* | Poids brut | Poids final |
+|---|---:|---:|---:|---:|
+| 15 | 15,5 | 0,91 | 0,42 | 25 % |
+| 16 | 16,5 | 0,09 | 0,94 | 57 % |
+| 17 | 17,5 | 1,09 | 0,30 | 18 % |
+
+L'image ayant deux dimensions, le calcul se fait en deux étapes successives : la première réduit la largeur (100 × 100 vers 64 × 100, en largeur × hauteur), la seconde part de ce résultat et réduit la hauteur (64 × 100 vers 64 × 64). Le tableau 3.7 illustre ce calcul sur un groupe de 3 × 3 pixels, avec les poids du tableau 3.6 dans les deux directions.
+
+**Tableau 3.7 — Exemple de calcul d'un nouveau pixel à partir de 3 × 3 pixels (valeurs fictives)**
+
+| Ligne | Gauche (25 %) | Centre (57 %) | Droite (18 %) | Étape 1 : moyenne horizontale |
+|---|---:|---:|---:|---:|
+| Haut (25 %) | 100 | 120 | 200 | 129,4 |
+| Milieu (57 %) | 110 | 130 | 210 | 139,4 |
+| Bas (18 %) | 90 | 100 | 180 | 111,9 |
+
+Étape 2, moyenne verticale : 0,25 × 129,4 + 0,57 × 139,4 + 0,18 × 111,9 ≈ **132**.
+
+Les neuf pixels sont ainsi remplacés par un seul, de valeur 132. La forme générale du véhicule est conservée, mais les différences entre pixels voisins, c'est-à-dire les détails les plus fins, sont atténuées.
+
 ### 3.6.2 Justification des choix
 
 **Niveaux de gris.** La DCT est appliquée à une seule composante d'intensité. Le passage en niveaux de gris divise par trois le volume de données et concentre l'information sur la forme et les contours du véhicule. En contrepartie, l'information de couleur est perdue ; elle est peu pertinente ici, la couleur d'un véhicule ne dépendant pas de son type.
