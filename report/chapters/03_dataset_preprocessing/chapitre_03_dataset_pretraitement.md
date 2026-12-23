@@ -174,11 +174,11 @@ Chaque image devient ainsi un tableau de forme (64, 64, 1). Pour l'ensemble d'en
 
 **Niveaux de gris.** La DCT est appliquée à une seule composante d'intensité. Le passage en niveaux de gris divise par trois le volume de données et concentre l'information sur la forme et les contours du véhicule. En contrepartie, l'information de couleur est perdue ; elle est peu pertinente ici, la couleur d'un véhicule ne dépendant pas de son type.
 
-**Taille 64 × 64.** La réduction de 100 × 100 à 64 × 64 supprime environ 59 % des pixels (4 096 au lieu de 10 000), ce qui accélère l'extraction des caractéristiques et l'entraînement du SVM, tout en conservant la silhouette du véhicule (figure 3.5). Le côté de 64 pixels est en outre un multiple de 8, ce qui permet un découpage exact en blocs de 8 × 8 si cette option est retenue pour la DCT (chapitre 4). La taille reste un paramètre (`IMG_SIZE`) et peut être modifiée si les expériences le justifient.
+**Taille 64 × 64.** La réduction de 100 × 100 à 64 × 64 supprime environ 59 % des pixels (4 096 au lieu de 10 000), ce qui réduit la mémoire nécessaire et le coût du calcul de la DCT, tout en conservant la silhouette du véhicule (figure 3.5). Le coût d'entraînement du SVM dépend, lui, du nombre de coefficients DCT retenus et non directement de la taille de l'image. Le côté de 64 pixels est en outre un multiple de 8, ce qui permet un découpage exact en blocs de 8 × 8 si cette option est retenue pour la DCT (chapitre 4). La taille reste un paramètre (`IMG_SIZE`) et peut être modifiée si les expériences le justifient.
 
 **Interpolation bilinéaire.** Elle évite l'effet d'escalier de l'interpolation au plus proche voisin, qui ajouterait des hautes fréquences artificielles et perturberait les coefficients DCT.
 
-**Normalisation dans [0, 1].** Elle met toutes les images à la même échelle numérique, condition utile pour un SVM, qui est sensible à l'amplitude des caractéristiques. Une éventuelle standardisation des coefficients DCT eux-mêmes relève de la méthodologie (chapitre 4).
+**Normalisation dans [0, 1].** La division par 255 exprime les pixels dans une plage standard, indépendante du codage sur 8 bits, sans modifier leurs valeurs relatives. Elle ne corrige pas les différences d'éclairage entre images. La DCT étant linéaire, cette division multiplie tous les coefficients par un même facteur et ne rééquilibre pas leurs amplitudes. Or le SVM est sensible à ces écarts d'amplitude ; leur traitement par standardisation des coefficients DCT relève de la méthodologie (chapitre 4).
 
 ### 3.6.3 Effet sur la distribution des pixels
 
