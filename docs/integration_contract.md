@@ -75,8 +75,8 @@ Valeurs actuelles (validées, décisions D002 et D003) :
 | Conversion couleur | Niveaux de gris, PIL `convert("L")` (L = 0,299 R + 0,587 G + 0,114 B) | `to_grayscale` |
 | Méthode de redimensionnement | PIL `Image.BILINEAR`, seulement si la taille diffère | `resize` |
 | Normalisation des pixels | `float32`, division par 255, valeurs dans [0, 1] | `normalize` |
-| Taille et sélection du bloc DCT | À compléter (Membre 2) | `src/features/dct_extractor.py` |
-| Ordre d'aplatissement des coefficients | À compléter (Membre 2) | `src/features/dct_extractor.py` |
+| Taille et sélection du bloc DCT | DCT 2D de type II orthonormée (`scipy.fft.dctn`, `norm="ortho"`). Deux méthodes implémentées : `global` (image entière, *n* premiers coefficients zigzag ; défaut *n* = 256) et `block` (blocs 8 × 8, *n* premiers coefficients zigzag par bloc). Choix final : décision D004, après les essais T09/T10 | `src/features/dct_extractor.py` (`DCTExtractor`) |
+| Ordre d'aplatissement des coefficients | Zigzag JPEG : (0,0), (0,1), (1,0), (2,0), (1,1), (0,2)… En `block`, blocs parcourus ligne par ligne, de gauche à droite, *n* coefficients par bloc | `zigzag_indices`, `src/features/dct_extractor.py` |
 | Standardisation | Ajustée sur `train` uniquement, incluse dans le pipeline sauvegardé | Membre 2 |
 | Ordre et noms des classes | 0 `bike`, 1 `car`, 2 `juggernaut`, 3 `minibus`, 4 `pickup`, 5 `truck` | `data/metadata/class_mapping.json` |
 
@@ -104,7 +104,7 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 | Taille d'entrée | Validé : 64 × 64 px (D003) |
 | Conversion couleur | Validé : niveaux de gris, 1 canal (D003) |
 | Données prétraitées | Validé : `.npz` dans `data/processed/<train\|validation\|test>/`, lus avec `load_processed` ; non versionnés, régénérés par `prepare_dataset.py --export` (D006) |
-| Sélections DCT comparées | À compléter (Membre 2) |
+| Sélections DCT comparées | Proposé (notebook 03) : `global` avec *n* ∈ {64, 128, 256, 512} ; `block` 8 × 8 avec *n* ∈ {3, 6, 10} par bloc ; toujours suivies de `StandardScaler` |
 | Noyaux SVM | À compléter (Membre 2) |
 | Stratégie de validation | Proposé : réglage des paramètres sur `train` et `val` ; `test` utilisé une seule fois, pour l'évaluation finale (Membre 2 à confirmer) |
 | Format du modèle final | À compléter (Membre 2) |
