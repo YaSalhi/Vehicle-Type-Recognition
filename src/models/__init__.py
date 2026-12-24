@@ -2,13 +2,16 @@ from .model_trainer import (
     MODELS_EXPERIMENTS,
     RESULTS_LOGS,
     RESULTS_METRICS,
+    CV_SEED,
     evaluate,
+    grid_search,
     run_experiments,
     save_pipeline,
     train_pipeline,
 )
 from .svm_classifier import (
     DEFAULT_SVM_PARAMS,
+    RETAINED_CONFIG,
     STEP_DCT,
     STEP_SCALER,
     STEP_SVM,
@@ -20,6 +23,7 @@ from .svm_classifier import (
 
 __all__ = [
     "DEFAULT_SVM_PARAMS",
+    "RETAINED_CONFIG",
     "MODELS_EXPERIMENTS",
     "RESULTS_LOGS",
     "RESULTS_METRICS",
@@ -30,7 +34,9 @@ __all__ = [
     "build_pipeline",
     "build_svm",
     "describe_pipeline",
+    "CV_SEED",
     "evaluate",
+    "grid_search",
     "run_experiments",
     "save_pipeline",
     "train_pipeline",
