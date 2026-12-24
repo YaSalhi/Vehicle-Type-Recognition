@@ -239,13 +239,16 @@ Le réglage conjoint de γ et du nombre de coefficients a aussi évité une conc
 
 ### 6.5.2 Comparaison avec les travaux des auteurs du dataset
 
-Les auteurs du dataset [1] rapportent, sur les mêmes 4 800 images, une précision de 92,9 % avec un réseau de neurones convolutif léger qu'ils proposent, et de 99,2 % avec un réseau VGG16 pré-entraîné puis affiné. Ces chiffres ne sont pas directement comparables aux nôtres :
+Les auteurs du dataset [1] ont entraîné des réseaux de neurones sur les mêmes 4 800 images. Ils rapportent une précision de test de **92,9 %** avec le réseau de neurones convolutif léger qu'ils proposent (9 couches, environ 17 000 paramètres), et de **99,2 %** avec un réseau VGG16 pré-entraîné dont le dernier bloc de convolution est réentraîné (21 couches, environ 15,3 millions de paramètres) [1, section 3.3]. Ils ne donnent que la précision : ni score F1, ni résultats par classe, ni matrice de confusion.
 
-- leur découpage des données n'est pas le même ;
-- nous avons retiré 5 doublons exacts ;
-- nos images sont en niveaux de gris à 64 × 64 pixels.
+Ces chiffres ne sont pas directement comparables aux nôtres :
 
-Ils donnent néanmoins un ordre de grandeur. Notre approche DCT + SVM, avec 64 caractéristiques et un modèle de 1,3 Mo, atteint une précision du même niveau que leur CNN léger, mais reste nettement en dessous d'un grand réseau pré-entraîné. Ce dernier apprend des caractéristiques bien plus riches, au prix d'un modèle et d'un temps de calcul beaucoup plus importants.
+- **Découpage** : ils utilisent 80 % des images pour l'entraînement (3 840), 10 % pour la validation et 10 % pour le test (480 images chacun) [1, section 3.2]. L'article ne précise pas si ce découpage est stratifié. Le nôtre est 70 / 15 / 15, stratifié.
+- **Doublons** : nous avons retiré 5 doublons exacts ; l'article n'en parle pas.
+- **Images** : ils utilisent les images à 100 × 100 pixels, sans préciser le traitement de la couleur ; les nôtres sont en niveaux de gris à 64 × 64 pixels.
+- **Incertitude** : sur 480 images de test, une précision de 92,9 % est connue à environ ± 2,3 points ; la nôtre, sur 720 images, à environ ± 2 points.
+
+Ils donnent néanmoins un ordre de grandeur. Notre approche DCT + SVM, avec 64 caractéristiques et un modèle de 1,3 Mo, atteint une précision du même niveau que leur CNN léger : 93,1 % contre 92,9 %, un écart bien inférieur à l'incertitude des deux mesures. Elle reste en revanche nettement en dessous du réseau VGG16 affiné. Celui-ci apprend des caractéristiques bien plus riches, au prix d'un modèle environ 900 fois plus grand que leur CNN léger et d'un entraînement plus long.
 
 ### 6.5.3 Surapprentissage
 
