@@ -104,9 +104,9 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 | Taille d'entrée | Validé : 64 × 64 px (D003) |
 | Conversion couleur | Validé : niveaux de gris, 1 canal (D003) |
 | Données prétraitées | Validé : `.npz` dans `data/processed/<train\|validation\|test>/`, lus avec `load_processed` ; non versionnés, régénérés par `prepare_dataset.py --export` (D006) |
-| Sélections DCT comparées | Proposé (notebook 03) : `global` avec *n* ∈ {64, 128, 256, 512} ; `block` 8 × 8 avec *n* ∈ {3, 6, 10} par bloc ; toujours suivies de `StandardScaler` |
-| Noyaux SVM | Essayés en T09 (notebook 04) : linéaire 74–76 %, polynomial 73–78 %, RBF 85–92 % sur val ; RBF retenu pour la recherche de T10 (C, gamma) |
-| Stratégie de validation | Proposé : réglage des paramètres sur `train` et `val` ; `test` utilisé une seule fois, pour l'évaluation finale (Membre 2 à confirmer) |
+| Sélections DCT comparées | Comparées en T09/T10 (notebook 04) : `global` *n* ∈ {16, …, 512}, `block` 8 × 8 *n* ∈ {1, …, 10}. Proposé (D004) : `global`, 64 coefficients |
+| Noyaux SVM | Essayés en T09 (notebook 04) : linéaire 74–76 %, polynomial 73–78 %, RBF 85–92 % sur val ; RBF retenu. Proposé (D005) : RBF, C = 3, gamma = 0,02, après `StandardScaler` ; configuration complète dans `src.models.RETAINED_CONFIG` |
+| Stratégie de validation | Appliqué en T10 : recherche des paramètres par validation croisée stratifiée à 5 plis sur `train` (graine 42), choix par la règle « un écart-type », confirmation sur `val` ; `test` utilisé une seule fois, pour l'évaluation finale (T11) |
 | Format du modèle final | À compléter (Membre 2) |
 | Extension vidéo/webcam | À décider |
 
