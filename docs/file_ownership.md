@@ -6,9 +6,9 @@
 
 | Rôle | Nom | Branche Git | Responsabilité principale |
 |---|---|---|---|
-| Membre 1 | À compléter | `feature/member1-data` | Dataset, analyse, nettoyage, découpage et prétraitement |
-| Membre 2 | À compléter | `feature/member2-dct-svm` | DCT, SVM, entraînement, optimisation et évaluation |
-| Membre 3 | À compléter | `feature/member3-application` | Application, intégration, démonstration et livraison |
+| Membre 1 | MOUNIB Yahya | `feature/member1-data` | Dataset, analyse, nettoyage, découpage et prétraitement |
+| Membre 2 | BENMAZZANE Nissrine | `feature/member2-dct-svm` | DCT, SVM, entraînement, optimisation et évaluation |
+| Membre 3 | SALHI Yassine | `feature/member3-application` | Application, intégration, démonstration et livraison |
 
 ## 2. Règles d'attribution
 
