@@ -13,7 +13,7 @@ Statuts proposés : `À faire` · `En cours` · `À relire` · `Bloqué` · `Ter
 | T05 | Explorer et contrôler le dataset | Membre 1 | T03 | Terminé | Semaine 2 | `notebooks/01_dataset_exploration.ipynb`, figures dans `report/figures/` (PR #1). Source du dataset corrigée (PR #2). Vérification visuelle des étiquettes conclue (PR #8). |
 | T06 | Préparer les splits et métadonnées | Membre 1 | T05 | Terminé | Semaine 2 | Fusionné (PR #5) : `data/metadata/` contient `dataset_split.csv` (70/15/15 stratifié, graine 42, 5 doublons retirés), `class_mapping.json` et `dataset_info.json`. Script `scripts/prepare_dataset.py`. Format `data/processed/` validé (D006). |
 | T07 | Implémenter le prétraitement | Membre 1 | T04 | Terminé | Semaine 2 | Fusionné (PR #5) : `src/preprocessing/` et `src/data/`, `load_processed`, tests (57) et contrat d'intégration §2 bis. Prétraitement validé (D003 : 64 × 64, niveaux de gris ; un essai rapide DCT + SVM ne montre pas d'écart notable avec 100 × 100 ou RGB). |
-| T08 | Implémenter l'extraction DCT | Membre 2 | T04 | À faire | Semaine 2 | |
+| T08 | Implémenter l'extraction DCT | Membre 2 | T04 | À relire | Semaine 2 | `src/features/dct_extractor.py` (DCT globale ou par blocs 8 × 8, ordre zigzag, transformateur `DCTExtractor` pour le pipeline scikit-learn), 30 tests dans `tests/test_dct_extractor.py`, analyse dans `notebooks/03_dct_analysis.ipynb` (figures dans `results/figures/`). Contrat d'intégration §3 et §5 complétés. |
 | T09 | Construire les premiers essais SVM | Membre 2 | T08 | À faire | Semaine 3 | |
 | T10 | Comparer les paramètres et configurations | Membre 2 | T09 | À faire | Semaine 3-4 | |
 | T11 | Produire les métriques et matrices de confusion | Membre 2 | T10 | À faire | Semaine 4-5 | |
