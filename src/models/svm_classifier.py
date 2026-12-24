@@ -20,6 +20,10 @@ from src.features import DEFAULT_BLOCK_SIZE, DEFAULT_METHOD, DEFAULT_N_COEFFS, D
 SVM_KERNELS = ("linear", "rbf", "poly", "sigmoid")
 DEFAULT_SVM_PARAMS = {"kernel": "rbf", "C": 10.0, "gamma": "scale"}
 
+# Configuration retenue en T10 (décisions D004 et D005, notebook 04) :
+# build_pipeline(**RETAINED_CONFIG). Validation croisée sur train : 89,6 % ; val : 92,6 %.
+RETAINED_CONFIG = {"method": "global", "n_coeffs": 64, "kernel": "rbf", "C": 3.0, "gamma": 0.02}
+
 # Noms des étapes : utilisés pour régler les paramètres, ex. "svm__C" ou "dct__n_coeffs"
 STEP_DCT, STEP_SCALER, STEP_SVM = "dct", "scaler", "svm"
 

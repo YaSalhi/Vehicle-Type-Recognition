@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import sklearn
 from sklearn.metrics import accuracy_score, f1_score
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
 
 from src.data import PROJECT_ROOT
@@ -25,6 +26,7 @@ from .svm_classifier import build_pipeline, describe_pipeline
 RESULTS_METRICS = PROJECT_ROOT / "results" / "metrics"
 RESULTS_LOGS = PROJECT_ROOT / "results" / "logs"
 MODELS_EXPERIMENTS = PROJECT_ROOT / "models" / "experiments"
+CV_SEED = 42
 
 
 def train_pipeline(X: np.ndarray, y: np.ndarray, **config) -> tuple[Pipeline, float]:
@@ -103,3 +105,26 @@ def save_pipeline(pipe: Pipeline, path: Path | str, class_names: list[str], extr
     path.with_suffix(".json").write_text(json.dumps(info, ensure_ascii=False, indent=2, default=str),
                                          encoding="utf-8")
     return path
+
+
+def grid_search(param_grid: dict | list[dict], X: np.ndarray, y: np.ndarray, base_config: dict | None = None,
+                n_splits: int = 5, seed: int = CV_SEED, n_jobs: int = -1) -> pd.DataFrame:
+    """Recherche sur grille par validation croisée stratifiée, sur `train` uniquement.
+
+    `param_grid` utilise les noms des étapes du pipeline, par exemple
+    {"dct__n_coeffs": [32, 64], "svm__C": [1, 10], "svm__gamma": [0.005, 0.01]}.
+    La standardisation est réapprise dans chaque pli (pas de fuite vers le pli
+    de validation). Renvoie un tableau trié, une ligne par configuration, avec
+    la précision moyenne et l'écart-type sur les plis.
+    """
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    gs = GridSearchCV(build_pipeline(**(base_config or {})), param_grid, cv=cv, scoring="accuracy",
+                      n_jobs=n_jobs, return_train_score=True, refit=False)
+    gs.fit(X, y)
+    res = pd.DataFrame(gs.cv_results_)
+    params = pd.json_normalize(res["params"]).rename(columns=lambda c: c.split("__", 1)[1])
+    out = pd.concat([params, res[["mean_test_score", "std_test_score", "mean_train_score", "mean_fit_time"]]], axis=1)
+    out = out.rename(columns={"mean_test_score": "cv_accuracy", "std_test_score": "cv_std",
+                              "mean_train_score": "train_accuracy", "mean_fit_time": "fit_time_s"})
+    out["cv_sem"] = out["cv_std"] / np.sqrt(n_splits)
+    return out.sort_values("cv_accuracy", ascending=False, ignore_index=True)

@@ -132,3 +132,27 @@ def test_donnees_reelles_configuration_par_defaut():
     df = run_experiments([{}], train, val, log_dir=None)
     # Repère : environ 86 % mesuré le 24/12/2026 (D003) ; le hasard donne 17 %.
     assert df.loc[0, "val_accuracy"] > 0.80
+
+
+def test_grid_search_sur_train():
+    from src.models import grid_search
+
+    X, y = toy_data(n_per_class=10)
+    grid = {"dct__n_coeffs": [16, 32], "svm__C": [1.0, 10.0]}
+    res = grid_search(grid, X, y, n_splits=3, n_jobs=1)
+    assert len(res) == 4
+    assert {"n_coeffs", "C", "cv_accuracy", "cv_std", "cv_sem", "train_accuracy"} <= set(res.columns)
+    assert res["cv_accuracy"].is_monotonic_decreasing
+    # reproductible (plis fixés par la graine)
+    res2 = grid_search(grid, X, y, n_splits=3, n_jobs=1)
+    assert res["cv_accuracy"].tolist() == res2["cv_accuracy"].tolist()
+
+
+def test_configuration_retenue_valide():
+    from src.models import RETAINED_CONFIG
+
+    pipe = build_pipeline(**RETAINED_CONFIG)
+    info = describe_pipeline(pipe)
+    assert (info["dct_method"], info["n_coeffs"], info["kernel"]) == ("global", 64, "rbf")
+    X, y = toy_data()
+    assert pipe.fit(X, y).predict(X).shape == y.shape

@@ -1,0 +1,3 @@
+configuration,dct_method,n_coeffs,block_size,standardize,kernel,C,gamma,n_features,n_support,cv_accuracy,train_accuracy,val_accuracy,val_f1_macro,fit_time_s
+meilleure CV,global,80,,True,rbf,10.0,0.01,80,1957,0.8974664679582712,0.9979135618479881,0.8986111111111111,0.8984906681770091,0.391
+retenue (un écart-type),global,64,,True,rbf,3.0,0.02,64,2128,0.8959761549925485,0.9949329359165425,0.9263888888888889,0.9260715745489959,0.375
