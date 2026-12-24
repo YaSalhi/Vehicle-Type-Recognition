@@ -1,0 +1,12 @@
+méthode,n_coeffs,dimension,énergie hors DC (%)
+global,64,64,70.4
+global,128,128,77.8
+global,256,256,83.8
+global,512,512,89.6
+global,1024,1024,94.5
+block,1,64,0.0
+block,3,192,44.2
+block,6,384,62.9
+block,10,640,74.4
+block,15,960,82.5
+block,21,1344,88.4
