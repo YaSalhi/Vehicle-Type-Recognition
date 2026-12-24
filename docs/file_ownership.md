@@ -66,6 +66,7 @@
 | `tests/test_dct_extractor.py` | Vérifier la dimension et la stabilité des caractéristiques | Tests DCT |
 | `tests/test_svm_classifier.py` | Vérifier l'entraînement et les prédictions | Tests SVM |
 | `tests/test_model_predictor.py` | Vérifier le chargement et la prédiction | Tests du module modèle |
+| `scripts/predict_image.py` | Classer des images en ligne de commande avec le modèle final | Commande de prédiction |
 
 ### Membre 3 — Application, intégration et livraison
 

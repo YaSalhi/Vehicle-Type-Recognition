@@ -17,7 +17,7 @@ La vidéo et la webcam, si elles sont développées, fournissent une succession 
 | Extraction DCT | Membre 2 | Entraînement / prédiction | Vecteur unidimensionnel de dimension constante et ordre des coefficients constant |
 | Étiquettes | Membre 1 | Membre 2 | Noms de classes stables selon `data/metadata/class_mapping.json` ; `y` est un tableau `int64` d'indices de ce mapping |
 | Pipeline modèle | Membre 2 | Membre 3 | Un seul artefact chargeable contenant toutes les étapes apprises nécessaires, y compris la standardisation et le SVM |
-| Prédiction | Membre 2 / service modèle | Application Membre 3 | Classe retournée appartenant au mapping documenté ; score/confiance uniquement si sa signification est expliquée |
+| Prédiction | Membre 2 / service modèle | Application Membre 3 | Classe retournée appartenant au mapping documenté ; score/confiance uniquement si sa signification est expliquée. Voir §5 bis (`load_predictor`) |
 | Interface | Membre 3 | Utilisateur | Entrée acceptée, classe affichée, erreur d'entrée gérée clairement |
 
 ## 2 bis. Interfaces Python fournies par le Membre 1
@@ -107,8 +107,39 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 | Sélections DCT comparées | Comparées en T09/T10 (notebook 04) : `global` *n* ∈ {16, …, 512}, `block` 8 × 8 *n* ∈ {1, …, 10}. Proposé (D004) : `global`, 64 coefficients |
 | Noyaux SVM | Essayés en T09 (notebook 04) : linéaire 74–76 %, polynomial 73–78 %, RBF 85–92 % sur val ; RBF retenu. Proposé (D005) : RBF, C = 3, gamma = 0,02, après `StandardScaler` ; configuration complète dans `src.models.RETAINED_CONFIG` |
 | Stratégie de validation | Appliqué en T10 : recherche des paramètres par validation croisée stratifiée à 5 plis sur `train` (graine 42), choix par la règle « un écart-type », confirmation sur `val` ; `test` utilisé une seule fois, pour l'évaluation finale (T11) |
-| Format du modèle final | `models/trained/dct_svm_pipeline.joblib` : pipeline scikit-learn complet (DCT → StandardScaler → SVC), chargé par `joblib.load`. Entrée : `preprocess_image(image)[None]`, tableau `(1, 64, 64, 1)` ; sortie : indice de classe de `class_mapping.json`. Fiche `dct_svm_pipeline.json` à côté (configuration, classes, versions, résultats). Pas de score de confiance pour l'instant (`probability=False`) |
+| Format du modèle final | `models/trained/dct_svm_pipeline.joblib` : pipeline scikit-learn complet (DCT → StandardScaler → SVC), chargé par `joblib.load`. Entrée : `preprocess_image(image)[None]`, tableau `(1, 64, 64, 1)` ; sortie : indice de classe de `class_mapping.json`. Fiche `dct_svm_pipeline.json` à côté (configuration, classes, versions, résultats). L'application le charge avec `load_predictor` (§5 bis). Pas de probabilité : le SVC n'est pas calibré |
 | Extension vidéo/webcam | À décider |
+
+## 5 bis. Interface de prédiction fournie par le Membre 2
+
+Module `src/models/model_predictor.py`, importable depuis `src.models`. L'application l'appelle pour toute prédiction : elle n'utilise ni `joblib.load`, ni `preprocess_image`, ni la DCT directement.
+
+```python
+from src.models import load_predictor
+
+predictor = load_predictor()                 # une fois au démarrage ; models/trained/dct_svm_pipeline.joblib
+result = predictor.predict("photo.jpg")      # ou image PIL, ou tableau numpy
+result.class_index, result.class_name        # 1, "car"
+result.scores                                # {"bike": ..., "car": 5.29, ...}
+result.top(3)                                # [("car", 5.29), ("pickup", 4.25), ("minibus", 2.83)]
+result.to_dict()                             # dict sérialisable en JSON
+
+predictor.predict(frame, bgr=True)           # image OpenCV (cv2.imread, webcam)
+predictor.predict_batch([img1, img2, ...])   # plusieurs images ou ROI d'une trame, en un appel
+```
+
+| Entrée de `predict` | Traitement |
+|---|---|
+| Chemin (`str` ou `Path`) | `load_and_preprocess` |
+| Image PIL (toute taille, couleur ou gris) | `preprocess_image` |
+| Tableau `uint8` `(H, W)`, `(H, W, 1)`, `(H, W, 3)` ou `(H, W, 4)` | Image brute : conversion en image PIL puis `preprocess_image`. Canaux supposés RGB, sauf `bgr=True`. Canal alpha ignoré |
+| Tableau `float` `(64, 64)` ou `(64, 64, 1)`, valeurs dans [0, 1] | Considéré comme déjà prétraité |
+| Autre (float d'une autre taille, autre type) | `ValueError` ou `TypeError` avec un message explicite |
+
+- **Sortie** : `Prediction(class_index, class_name, scores, probabilities)`. `class_index` est un indice de `class_mapping.json` ; les noms viennent de la fiche JSON du modèle.
+- **Signification de `scores`** : sortie de `decision_function` du SVC (forme « un contre tous », 6 valeurs). Le score le plus élevé indique la classe la plus probable, et l'écart entre les deux premiers renseigne sur l'hésitation du modèle. **Ce n'est pas une probabilité** : l'application ne doit pas l'afficher en pourcentage. `probabilities` vaut `None` pour le modèle actuel.
+- **Ligne de commande** : `python scripts/predict_image.py image.jpg [--json]`.
+- **Contrôle** : `tests/test_model_predictor.py` vérifie que, depuis les fichiers image bruts, le module redonne les prédictions de l'évaluation finale (notebook 05).
 
 ## 6. Critère d'intégration
 
