@@ -107,7 +107,7 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 | Sélections DCT comparées | Comparées en T09/T10 (notebook 04) : `global` *n* ∈ {16, …, 512}, `block` 8 × 8 *n* ∈ {1, …, 10}. Proposé (D004) : `global`, 64 coefficients |
 | Noyaux SVM | Essayés en T09 (notebook 04) : linéaire 74–76 %, polynomial 73–78 %, RBF 85–92 % sur val ; RBF retenu. Proposé (D005) : RBF, C = 3, gamma = 0,02, après `StandardScaler` ; configuration complète dans `src.models.RETAINED_CONFIG` |
 | Stratégie de validation | Appliqué en T10 : recherche des paramètres par validation croisée stratifiée à 5 plis sur `train` (graine 42), choix par la règle « un écart-type », confirmation sur `val` ; `test` utilisé une seule fois, pour l'évaluation finale (T11) |
-| Format du modèle final | À compléter (Membre 2) |
+| Format du modèle final | `models/trained/dct_svm_pipeline.joblib` : pipeline scikit-learn complet (DCT → StandardScaler → SVC), chargé par `joblib.load`. Entrée : `preprocess_image(image)[None]`, tableau `(1, 64, 64, 1)` ; sortie : indice de classe de `class_mapping.json`. Fiche `dct_svm_pipeline.json` à côté (configuration, classes, versions, résultats). Pas de score de confiance pour l'instant (`probability=False`) |
 | Extension vidéo/webcam | À décider |
 
 ## 6. Critère d'intégration
