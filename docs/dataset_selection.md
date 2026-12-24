@@ -1,6 +1,6 @@
 # Fiche de sélection du dataset
 
-À compléter par le Membre 1, puis à valider par l'équipe avant le téléchargement et la préparation définitive.
+Rédigé par le Membre 1 et validé par les trois membres (décisions D001 et D002 de `decision_log.md`).
 
 ## Dataset principal
 
@@ -46,5 +46,5 @@ Avec cette version, `data/metadata/dataset_split.csv` ne correspond plus aux ima
 - **Dataset retenu :** Zenodo 6634554 (Tas et al., 2022), copie utilisée par le Membre 1. Vérifié le 14/12/2026 : ses 4 800 images sont identiques octet par octet à l'archive officielle.
 - **Classes retenues :** les 6 classes : `bike`, `car`, `juggernaut`, `minibus`, `pickup`, `truck`.
 - **Dataset complémentaire :** Aucun
-- **Date de validation :** À compléter (validation par les trois membres)
+- **Date de validation :** validé par les trois membres (SALHI Yassine, BENMAZZANE Nissrine, MOUNIB Yahya), consigné le 24/12/2026
 - **Justification :** Dataset ouvert et équilibré, déjà recadré sur un véhicule par image, adapté à une chaîne prétraitement + DCT + SVM. Sa faible variété (une seule caméra) est une limite à mentionner dans le rapport.
