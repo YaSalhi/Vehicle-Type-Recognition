@@ -1,6 +1,6 @@
 # Tableau de suivi des tâches
 
-> Mettre à jour ce tableau pendant les réunions. Membre 1 : MOUNIB Yahya ; Membre 2 : BENMAZZANE Nissrine ; Membre 3 : SALHI Yassine.
+> Mettre à jour ce tableau pendant les réunions. Membre 1 : MOUNIB Yahya ; Membre 2 : SALHI Yassine ; Membre 3 : BENMAZZANE Nissrine.
 
 Statuts proposés : `À faire` · `En cours` · `À relire` · `Bloqué` · `Terminé`.
 
