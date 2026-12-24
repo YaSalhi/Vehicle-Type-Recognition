@@ -22,7 +22,7 @@ La vidéo et la webcam, si elles sont développées, fournissent une succession 
 
 ## 2 bis. Interfaces Python fournies par le Membre 1
 
-> Proposé le 14/12/2026, **à valider par les trois membres**. Le code de référence est dans `src/data/` et `src/preprocessing/`, et il est testé par `tests/test_data_loader.py` et `tests/test_preprocessing.py`.
+> Proposé le 14/12/2026. Dataset, classes et format de `data/processed/` validés par les trois membres (D001, D002, D006) ; taille et conversion couleur à confirmer (D003). Le code de référence est dans `src/data/` et `src/preprocessing/`, et il est testé par `tests/test_data_loader.py` et `tests/test_preprocessing.py`.
 
 ```python
 from src.data import get_data, load_processed, load_class_mapping
@@ -67,7 +67,7 @@ x = load_and_preprocess("photo.jpg")
 
 ## 3. Paramètres qui doivent être identiques
 
-Valeurs actuelles (proposées, à valider ; décisions D002 et D003) :
+Valeurs actuelles (classes validées, D002 ; taille et couleur à confirmer, D003) :
 
 | Paramètre | Valeur | Où elle est définie |
 |---|---|---|
@@ -99,11 +99,11 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 
 | Paramètre | Décision de l'équipe |
 |---|---|
-| Dataset principal | Proposé : Zenodo 6634554 (Tas et al., 2022), voir `data/metadata/dataset_info.json` (D001, à valider) |
-| Classes retenues | Proposé : les 6 classes, voir `data/metadata/class_mapping.json` (D002, à valider) |
-| Taille d'entrée | Proposé : 64 × 64 px (D003, à valider) |
-| Conversion couleur | Proposé : niveaux de gris, 1 canal (D003, à valider) |
-| Données prétraitées | Proposé : `.npz` dans `data/processed/<train\|validation\|test>/`, lus avec `load_processed` ; non versionnés, régénérés par `prepare_dataset.py --export` (D006, à valider) |
+| Dataset principal | Validé : Zenodo 6634554 (Tas et al., 2022), voir `data/metadata/dataset_info.json` (D001) |
+| Classes retenues | Validé : les 6 classes, voir `data/metadata/class_mapping.json` (D002) |
+| Taille d'entrée | Proposé : 64 × 64 px (D003, à confirmer) |
+| Conversion couleur | Proposé : niveaux de gris, 1 canal (D003, à confirmer) |
+| Données prétraitées | Validé : `.npz` dans `data/processed/<train\|validation\|test>/`, lus avec `load_processed` ; non versionnés, régénérés par `prepare_dataset.py --export` (D006) |
 | Sélections DCT comparées | À compléter (Membre 2) |
 | Noyaux SVM | À compléter (Membre 2) |
 | Stratégie de validation | Proposé : réglage des paramètres sur `train` et `val` ; `test` utilisé une seule fois, pour l'évaluation finale (Membre 2 à confirmer) |
