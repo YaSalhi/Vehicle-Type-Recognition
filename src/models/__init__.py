@@ -9,6 +9,13 @@ from .model_trainer import (
     save_pipeline,
     train_pipeline,
 )
+from .model_predictor import (
+    DEFAULT_MODEL_PATH,
+    Prediction,
+    VehiclePredictor,
+    load_predictor,
+    predict_image,
+)
 from .svm_classifier import (
     DEFAULT_SVM_PARAMS,
     RETAINED_CONFIG,
@@ -22,6 +29,11 @@ from .svm_classifier import (
 )
 
 __all__ = [
+    "DEFAULT_MODEL_PATH",
+    "Prediction",
+    "VehiclePredictor",
+    "load_predictor",
+    "predict_image",
     "DEFAULT_SVM_PARAMS",
     "RETAINED_CONFIG",
     "MODELS_EXPERIMENTS",
