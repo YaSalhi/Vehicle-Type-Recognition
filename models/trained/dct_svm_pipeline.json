@@ -1,0 +1,42 @@
+{
+  "pipeline": {
+    "dct_method": "global",
+    "n_coeffs": 64,
+    "block_size": null,
+    "standardize": true,
+    "kernel": "rbf",
+    "C": 3.0,
+    "gamma": 0.02,
+    "n_features": 64
+  },
+  "classes": {
+    "0": "bike",
+    "1": "car",
+    "2": "juggernaut",
+    "3": "minibus",
+    "4": "pickup",
+    "5": "truck"
+  },
+  "entree": "tableau float32 (N, 64, 64, 1) en niveaux de gris dans [0, 1] : appliquer src.preprocessing.preprocess_image",
+  "versions": {
+    "scikit-learn": "1.10.0",
+    "numpy": "2.5.5"
+  },
+  "date": "2026-12-24T10:33:21",
+  "decisions": [
+    "D004",
+    "D005"
+  ],
+  "statut": "proposé, à valider par l'équipe",
+  "entraine_sur": "train (3 355 images, data/metadata/dataset_split.csv)",
+  "resultats": {
+    "val_accuracy": 0.9264,
+    "test_accuracy": 0.9306,
+    "test_accuracy_ic95": [
+      0.9096,
+      0.9469
+    ],
+    "test_f1_macro": 0.9311
+  },
+  "utilisation": "joblib.load(chemin).predict(preprocess_image(image)[None]) -> indice de classe"
+}

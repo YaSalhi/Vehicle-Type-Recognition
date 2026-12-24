@@ -17,12 +17,12 @@ La vidéo et la webcam, si elles sont développées, fournissent une succession 
 | Extraction DCT | Membre 2 | Entraînement / prédiction | Vecteur unidimensionnel de dimension constante et ordre des coefficients constant |
 | Étiquettes | Membre 1 | Membre 2 | Noms de classes stables selon `data/metadata/class_mapping.json` ; `y` est un tableau `int64` d'indices de ce mapping |
 | Pipeline modèle | Membre 2 | Membre 3 | Un seul artefact chargeable contenant toutes les étapes apprises nécessaires, y compris la standardisation et le SVM |
-| Prédiction | Membre 2 / service modèle | Application Membre 3 | Classe retournée appartenant au mapping documenté ; score/confiance uniquement si sa signification est expliquée |
+| Prédiction | Membre 2 / service modèle | Application Membre 3 | Classe retournée appartenant au mapping documenté ; score/confiance uniquement si sa signification est expliquée. Voir §5 bis (`load_predictor`) |
 | Interface | Membre 3 | Utilisateur | Entrée acceptée, classe affichée, erreur d'entrée gérée clairement |
 
 ## 2 bis. Interfaces Python fournies par le Membre 1
 
-> Proposé le 14/12/2026. Dataset, classes et format de `data/processed/` validés par les trois membres (D001, D002, D006) ; taille et conversion couleur à confirmer (D003). Le code de référence est dans `src/data/` et `src/preprocessing/`, et il est testé par `tests/test_data_loader.py` et `tests/test_preprocessing.py`.
+> Proposé le 14/12/2026. Dataset, classes et format de `data/processed/` validés par les trois membres (D001, D002, D003, D006). Le code de référence est dans `src/data/` et `src/preprocessing/`, et il est testé par `tests/test_data_loader.py` et `tests/test_preprocessing.py`.
 
 ```python
 from src.data import get_data, load_processed, load_class_mapping
@@ -67,7 +67,7 @@ x = load_and_preprocess("photo.jpg")
 
 ## 3. Paramètres qui doivent être identiques
 
-Valeurs actuelles (classes validées, D002 ; taille et couleur à confirmer, D003) :
+Valeurs actuelles (validées, décisions D002 et D003) :
 
 | Paramètre | Valeur | Où elle est définie |
 |---|---|---|
@@ -75,8 +75,8 @@ Valeurs actuelles (classes validées, D002 ; taille et couleur à confirmer, D00
 | Conversion couleur | Niveaux de gris, PIL `convert("L")` (L = 0,299 R + 0,587 G + 0,114 B) | `to_grayscale` |
 | Méthode de redimensionnement | PIL `Image.BILINEAR`, seulement si la taille diffère | `resize` |
 | Normalisation des pixels | `float32`, division par 255, valeurs dans [0, 1] | `normalize` |
-| Taille et sélection du bloc DCT | À compléter (Membre 2) | `src/features/dct_extractor.py` |
-| Ordre d'aplatissement des coefficients | À compléter (Membre 2) | `src/features/dct_extractor.py` |
+| Taille et sélection du bloc DCT | DCT 2D de type II orthonormée (`scipy.fft.dctn`, `norm="ortho"`). Deux méthodes implémentées : `global` (image entière, *n* premiers coefficients zigzag ; défaut *n* = 256) et `block` (blocs 8 × 8, *n* premiers coefficients zigzag par bloc). Choix final : décision D004, après les essais T09/T10 | `src/features/dct_extractor.py` (`DCTExtractor`) |
+| Ordre d'aplatissement des coefficients | Zigzag JPEG : (0,0), (0,1), (1,0), (2,0), (1,1), (0,2)… En `block`, blocs parcourus ligne par ligne, de gauche à droite, *n* coefficients par bloc | `zigzag_indices`, `src/features/dct_extractor.py` |
 | Standardisation | Ajustée sur `train` uniquement, incluse dans le pipeline sauvegardé | Membre 2 |
 | Ordre et noms des classes | 0 `bike`, 1 `car`, 2 `juggernaut`, 3 `minibus`, 4 `pickup`, 5 `truck` | `data/metadata/class_mapping.json` |
 
@@ -101,14 +101,45 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 |---|---|
 | Dataset principal | Validé : Zenodo 6634554 (Tas et al., 2022), voir `data/metadata/dataset_info.json` (D001) |
 | Classes retenues | Validé : les 6 classes, voir `data/metadata/class_mapping.json` (D002) |
-| Taille d'entrée | Proposé : 64 × 64 px (D003, à confirmer) |
-| Conversion couleur | Proposé : niveaux de gris, 1 canal (D003, à confirmer) |
+| Taille d'entrée | Validé : 64 × 64 px (D003) |
+| Conversion couleur | Validé : niveaux de gris, 1 canal (D003) |
 | Données prétraitées | Validé : `.npz` dans `data/processed/<train\|validation\|test>/`, lus avec `load_processed` ; non versionnés, régénérés par `prepare_dataset.py --export` (D006) |
-| Sélections DCT comparées | À compléter (Membre 2) |
-| Noyaux SVM | À compléter (Membre 2) |
-| Stratégie de validation | Proposé : réglage des paramètres sur `train` et `val` ; `test` utilisé une seule fois, pour l'évaluation finale (Membre 2 à confirmer) |
-| Format du modèle final | À compléter (Membre 2) |
+| Sélections DCT comparées | Comparées en T09/T10 (notebook 04) : `global` *n* ∈ {16, …, 512}, `block` 8 × 8 *n* ∈ {1, …, 10}. Proposé (D004) : `global`, 64 coefficients |
+| Noyaux SVM | Essayés en T09 (notebook 04) : linéaire 74–76 %, polynomial 73–78 %, RBF 85–92 % sur val ; RBF retenu. Proposé (D005) : RBF, C = 3, gamma = 0,02, après `StandardScaler` ; configuration complète dans `src.models.RETAINED_CONFIG` |
+| Stratégie de validation | Appliqué en T10 : recherche des paramètres par validation croisée stratifiée à 5 plis sur `train` (graine 42), choix par la règle « un écart-type », confirmation sur `val` ; `test` utilisé une seule fois, pour l'évaluation finale (T11) |
+| Format du modèle final | `models/trained/dct_svm_pipeline.joblib` : pipeline scikit-learn complet (DCT → StandardScaler → SVC), chargé par `joblib.load`. Entrée : `preprocess_image(image)[None]`, tableau `(1, 64, 64, 1)` ; sortie : indice de classe de `class_mapping.json`. Fiche `dct_svm_pipeline.json` à côté (configuration, classes, versions, résultats). L'application le charge avec `load_predictor` (§5 bis). Pas de probabilité : le SVC n'est pas calibré |
 | Extension vidéo/webcam | À décider |
+
+## 5 bis. Interface de prédiction fournie par le Membre 2
+
+Module `src/models/model_predictor.py`, importable depuis `src.models`. L'application l'appelle pour toute prédiction : elle n'utilise ni `joblib.load`, ni `preprocess_image`, ni la DCT directement.
+
+```python
+from src.models import load_predictor
+
+predictor = load_predictor()                 # une fois au démarrage ; models/trained/dct_svm_pipeline.joblib
+result = predictor.predict("photo.jpg")      # ou image PIL, ou tableau numpy
+result.class_index, result.class_name        # 1, "car"
+result.scores                                # {"bike": ..., "car": 5.29, ...}
+result.top(3)                                # [("car", 5.29), ("pickup", 4.25), ("minibus", 2.83)]
+result.to_dict()                             # dict sérialisable en JSON
+
+predictor.predict(frame, bgr=True)           # image OpenCV (cv2.imread, webcam)
+predictor.predict_batch([img1, img2, ...])   # plusieurs images ou ROI d'une trame, en un appel
+```
+
+| Entrée de `predict` | Traitement |
+|---|---|
+| Chemin (`str` ou `Path`) | `load_and_preprocess` |
+| Image PIL (toute taille, couleur ou gris) | `preprocess_image` |
+| Tableau `uint8` `(H, W)`, `(H, W, 1)`, `(H, W, 3)` ou `(H, W, 4)` | Image brute : conversion en image PIL puis `preprocess_image`. Canaux supposés RGB, sauf `bgr=True`. Canal alpha ignoré |
+| Tableau `float` `(64, 64)` ou `(64, 64, 1)`, valeurs dans [0, 1] | Considéré comme déjà prétraité |
+| Autre (float d'une autre taille, autre type) | `ValueError` ou `TypeError` avec un message explicite |
+
+- **Sortie** : `Prediction(class_index, class_name, scores, probabilities)`. `class_index` est un indice de `class_mapping.json` ; les noms viennent de la fiche JSON du modèle.
+- **Signification de `scores`** : sortie de `decision_function` du SVC (forme « un contre tous », 6 valeurs). Le score le plus élevé indique la classe la plus probable, et l'écart entre les deux premiers renseigne sur l'hésitation du modèle. **Ce n'est pas une probabilité** : l'application ne doit pas l'afficher en pourcentage. `probabilities` vaut `None` pour le modèle actuel.
+- **Ligne de commande** : `python scripts/predict_image.py image.jpg [--json]`.
+- **Contrôle** : `tests/test_model_predictor.py` vérifie que, depuis les fichiers image bruts, le module redonne les prédictions de l'évaluation finale (notebook 05).
 
 ## 6. Critère d'intégration
 

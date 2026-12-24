@@ -7,8 +7,8 @@
 | Rôle | Nom | Branche Git | Responsabilité principale |
 |---|---|---|---|
 | Membre 1 | MOUNIB Yahya | `feature/member1-data` | Dataset, analyse, nettoyage, découpage et prétraitement |
-| Membre 2 | BENMAZZANE Nissrine | `feature/member2-dct-svm` | DCT, SVM, entraînement, optimisation et évaluation |
-| Membre 3 | SALHI Yassine | `feature/member3-application` | Application, intégration, démonstration et livraison |
+| Membre 2 | SALHI Yassine | `feature/member2-dct-svm` | DCT, SVM, entraînement, optimisation et évaluation |
+| Membre 3 | BENMAZZANE Nissrine | `feature/member3-application` | Application, intégration, démonstration et livraison |
 
 ## 2. Règles d'attribution
 
@@ -66,6 +66,7 @@
 | `tests/test_dct_extractor.py` | Vérifier la dimension et la stabilité des caractéristiques | Tests DCT |
 | `tests/test_svm_classifier.py` | Vérifier l'entraînement et les prédictions | Tests SVM |
 | `tests/test_model_predictor.py` | Vérifier le chargement et la prédiction | Tests du module modèle |
+| `scripts/predict_image.py` | Classer des images en ligne de commande avec le modèle final | Commande de prédiction |
 
 ### Membre 3 — Application, intégration et livraison
 
