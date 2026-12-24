@@ -22,7 +22,7 @@ La vidéo et la webcam, si elles sont développées, fournissent une succession 
 
 ## 2 bis. Interfaces Python fournies par le Membre 1
 
-> Proposé le 14/12/2026. Dataset, classes et format de `data/processed/` validés par les trois membres (D001, D002, D006) ; taille et conversion couleur à confirmer (D003). Le code de référence est dans `src/data/` et `src/preprocessing/`, et il est testé par `tests/test_data_loader.py` et `tests/test_preprocessing.py`.
+> Proposé le 14/12/2026. Dataset, classes et format de `data/processed/` validés par les trois membres (D001, D002, D003, D006). Le code de référence est dans `src/data/` et `src/preprocessing/`, et il est testé par `tests/test_data_loader.py` et `tests/test_preprocessing.py`.
 
 ```python
 from src.data import get_data, load_processed, load_class_mapping
@@ -67,7 +67,7 @@ x = load_and_preprocess("photo.jpg")
 
 ## 3. Paramètres qui doivent être identiques
 
-Valeurs actuelles (classes validées, D002 ; taille et couleur à confirmer, D003) :
+Valeurs actuelles (validées, décisions D002 et D003) :
 
 | Paramètre | Valeur | Où elle est définie |
 |---|---|---|
@@ -101,8 +101,8 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 |---|---|
 | Dataset principal | Validé : Zenodo 6634554 (Tas et al., 2022), voir `data/metadata/dataset_info.json` (D001) |
 | Classes retenues | Validé : les 6 classes, voir `data/metadata/class_mapping.json` (D002) |
-| Taille d'entrée | Proposé : 64 × 64 px (D003, à confirmer) |
-| Conversion couleur | Proposé : niveaux de gris, 1 canal (D003, à confirmer) |
+| Taille d'entrée | Validé : 64 × 64 px (D003) |
+| Conversion couleur | Validé : niveaux de gris, 1 canal (D003) |
 | Données prétraitées | Validé : `.npz` dans `data/processed/<train\|validation\|test>/`, lus avec `load_processed` ; non versionnés, régénérés par `prepare_dataset.py --export` (D006) |
 | Sélections DCT comparées | À compléter (Membre 2) |
 | Noyaux SVM | À compléter (Membre 2) |

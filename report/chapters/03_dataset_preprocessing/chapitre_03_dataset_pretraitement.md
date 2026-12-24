@@ -2,7 +2,7 @@
 
 > Rédaction : Membre 1. Relecture : Membre 2.
 > Sources des chiffres : `notebooks/01_dataset_exploration.ipynb`, `notebooks/02_data_preprocessing.ipynb`, `data/metadata/dataset_info.json`, `data/metadata/dataset_split.csv`.
-> Statut : relu par le Membre 2. Dataset, classes et format des données préparées validés par l'équipe (décisions D001, D002 et D006) ; taille et conversion en niveaux de gris à confirmer (D003).
+> Statut : relu par le Membre 2. Dataset, classes, prétraitement et format des données préparées validés par l'équipe (décisions D001, D002, D003 et D006).
 
 ## 3.1 Introduction
 

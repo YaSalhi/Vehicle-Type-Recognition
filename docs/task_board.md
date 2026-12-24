@@ -12,7 +12,7 @@ Statuts proposés : `À faire` · `En cours` · `À relire` · `Bloqué` · `Ter
 | T04 | Définir les formats d'entrée/sortie des modules | Tous (M3 pilote) | T01 | À faire | Semaine 1 | `integration_contract.md` |
 | T05 | Explorer et contrôler le dataset | Membre 1 | T03 | Terminé | Semaine 2 | `notebooks/01_dataset_exploration.ipynb`, figures dans `report/figures/` (PR #1). Source du dataset corrigée (PR #2). Vérification visuelle des étiquettes conclue (PR #8). |
 | T06 | Préparer les splits et métadonnées | Membre 1 | T05 | Terminé | Semaine 2 | Fusionné (PR #5) : `data/metadata/` contient `dataset_split.csv` (70/15/15 stratifié, graine 42, 5 doublons retirés), `class_mapping.json` et `dataset_info.json`. Script `scripts/prepare_dataset.py`. Format `data/processed/` validé (D006). |
-| T07 | Implémenter le prétraitement | Membre 1 | T04 | À relire | Semaine 2 | Fusionné (PR #5) : `src/preprocessing/` et `src/data/`, `load_processed`, tests (57) et contrat d'intégration §2 bis. Reste à confirmer D003 (64 × 64, niveaux de gris) ; un essai rapide DCT + SVM ne montre pas d'écart notable avec 100 × 100 ou RGB. |
+| T07 | Implémenter le prétraitement | Membre 1 | T04 | Terminé | Semaine 2 | Fusionné (PR #5) : `src/preprocessing/` et `src/data/`, `load_processed`, tests (57) et contrat d'intégration §2 bis. Prétraitement validé (D003 : 64 × 64, niveaux de gris ; un essai rapide DCT + SVM ne montre pas d'écart notable avec 100 × 100 ou RGB). |
 | T08 | Implémenter l'extraction DCT | Membre 2 | T04 | À faire | Semaine 2 | |
 | T09 | Construire les premiers essais SVM | Membre 2 | T08 | À faire | Semaine 3 | |
 | T10 | Comparer les paramètres et configurations | Membre 2 | T09 | À faire | Semaine 3-4 | |
@@ -29,5 +29,5 @@ Statuts proposés : `À faire` · `En cours` · `À relire` · `Bloqué` · `Ter
 
 | Date | ID tâche | Blocage | Personne concernée | Action décidée | Responsable de l'action | État |
 |---|---|---|---|---|---|---|
-| 2026-12-14 | T03, T06, T07 | Décisions D001, D002, D003, D006 et contrat d'intégration proposés mais non validés. Le 24/12/2026 : D001, D002 et D006 validés, PR #5 fusionnée ; seule D003 reste à confirmer. | Tous | Confirmer D003, puis passer T07 à « Terminé » | Membre 3 (coordination), Membre 1 | En partie résolu |
+| 2026-12-14 | T03, T06, T07 | Décisions D001, D002, D003, D006 et contrat d'intégration proposés mais non validés. Le 24/12/2026 : D001, D002, D003 et D006 validés, PR #5 fusionnée, T03, T06 et T07 terminées. | Tous | Valider en réunion, puis fusionner la PR #5 | Membre 3 (coordination), Membre 1 | Résolu |
 | 2026-12-14 | T06 | Choix entre `data/raw/dataset_primary/` (prévu par la structure) et `data/raw/Dataset_Vehicles/` (utilisé par le code) | Membre 1 | À trancher, puis consigner dans `decision_log.md` | Membre 1 | Ouvert |
