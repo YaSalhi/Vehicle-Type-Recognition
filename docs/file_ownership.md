@@ -67,6 +67,7 @@
 | `tests/test_svm_classifier.py` | Vérifier l'entraînement et les prédictions | Tests SVM |
 | `tests/test_model_predictor.py` | Vérifier le chargement et la prédiction | Tests du module modèle |
 | `scripts/predict_image.py` | Classer des images en ligne de commande avec le modèle final | Commande de prédiction |
+| `tests/test_scripts_model.py` | Vérifier les commandes d'entraînement et d'évaluation | Tests de `train_model.py` et `evaluate_model.py` |
 
 ### Membre 3 — Application, intégration et livraison
 
