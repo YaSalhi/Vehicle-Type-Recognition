@@ -21,7 +21,7 @@ Statuts proposés : `À faire` · `En cours` · `À relire` · `Bloqué` · `Ter
 | T13 | Intégrer le pipeline entraîné dans l'application | Membre 3 | T10 | À faire | Semaine 4 | Côté modèle, prêt (Membre 2) : `load_predictor()` dans `src/models/model_predictor.py` accepte un chemin, une image PIL ou un tableau numpy (`bgr=True` pour OpenCV) et renvoie la classe et les scores. Voir le contrat d'intégration §5 bis. Commande : `scripts/predict_image.py`. |
 | T14 | Tester le système complet | Tous (M3 pilote) | T11, T13 | À faire | Semaine 5 | |
 | T15 | Réaliser l'extension vidéo/webcam si retenue | Membre 3 | T14 | À faire | Semaine 5 | Optionnelle |
-| T16 | Rédiger les chapitres du rapport | Tous | Résultats disponibles | En cours | Semaine 3-6 | Voir `report_plan.md`. Chapitre 3 rédigé par le Membre 1 (PR #6) et relu par le Membre 2. Chapitre 4 (méthodologie) rédigé par le Membre 2, à relire par le Membre 1. |
+| T16 | Rédiger les chapitres du rapport | Tous | Résultats disponibles | En cours | Semaine 3-6 | Voir `report_plan.md`. Chapitre 3 rédigé par le Membre 1 (PR #6) et relu par le Membre 2. Chapitre 4 (méthodologie) et chapitre 6 (expérimentations et résultats) rédigés par le Membre 2, à relire par le Membre 1. |
 | T17 | Assembler et relire le rapport final | Membre 3 | T16 | À faire | Semaine 6 | |
 | T18 | Vérifier README, dépôt et reproductibilité | Tous (M3 pilote) | T14, T17 | À faire | Semaine 6 | |
 
