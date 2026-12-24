@@ -1,0 +1,8 @@
+étape,configuration,mesure,précision (%),incertitude
+T09 référence,"global n=256, C=10, gamma=scale",val,85.83,IC 95 % : 83.1 – 88.2 %
+T09 meilleure (21 essais),"global n=64, C=10, gamma=scale",val,92.22,IC 95 % : 90.0 – 94.0 %
+T10 meilleure en CV,"global n=80, C=10, gamma=0.01",CV 5 plis (train),89.75,± 0.61 (erreur standard)
+T10 meilleure en CV,"global n=80, C=10, gamma=0.01",val,89.86,IC 95 % : 87.4 – 91.9 %
+T10 retenue (un écart-type),"global n=64, C=3, gamma=0.02",CV 5 plis (train),89.6,± 0.51 (erreur standard)
+T10 retenue (un écart-type),"global n=64, C=3, gamma=0.02",val,92.64,IC 95 % : 90.5 – 94.3 %
+T11 évaluation finale,"global n=64, C=3, gamma=0.02",test,93.06,IC 95 % : 91.0 – 94.7 %

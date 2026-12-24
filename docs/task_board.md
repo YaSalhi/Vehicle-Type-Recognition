@@ -23,7 +23,7 @@ Statuts proposés : `À faire` · `En cours` · `À relire` · `Bloqué` · `Ter
 | T15 | Réaliser l'extension vidéo/webcam si retenue | Membre 3 | T14 | À faire | Semaine 5 | Optionnelle |
 | T16 | Rédiger les chapitres du rapport | Tous | Résultats disponibles | En cours | Semaine 3-6 | Voir `report_plan.md`. Chapitre 3 rédigé par le Membre 1 (PR #6) et relu par le Membre 2. Chapitre 4 (méthodologie) et chapitre 6 (expérimentations et résultats) rédigés par le Membre 2, à relire par le Membre 1. |
 | T17 | Assembler et relire le rapport final | Membre 3 | T16 | À faire | Semaine 6 | |
-| T18 | Vérifier README, dépôt et reproductibilité | Tous (M3 pilote) | T14, T17 | À faire | Semaine 6 | |
+| T18 | Vérifier README, dépôt et reproductibilité | Tous (M3 pilote) | T14, T17 | À faire | Semaine 6 | Partie modèle (Membre 2) : `notebooks/06_final_results.ipynb` réentraîne la configuration retenue et vérifie que le modèle, les métriques, la matrice de confusion et les prédictions depuis les fichiers bruts sont identiques aux résultats publiés (17 vérifications sur 17). Synthèse dans `results/metrics/resultats_finaux_synthese.csv`. |
 
 ## Blocages et actions
 

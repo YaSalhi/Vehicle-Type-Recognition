@@ -307,6 +307,8 @@ Chaque essai est ajouté au journal `results/logs/experiments.jsonl` (configurat
 - les métriques ;
 - le module de prédiction de l'application, qui retrouve, à partir des fichiers image bruts, les prédictions de l'évaluation finale.
 
+Enfin, le notebook 06 réentraîne la configuration retenue et vérifie que l'on retrouve à l'identique le modèle enregistré, les métriques, la matrice de confusion et les prédictions publiés.
+
 ## 4.7 Limites de la méthode
 
 - **Sensibilité à la position.** La DCT globale décrit l'image entière : un même véhicule décalé ou à une autre échelle dans l'image donne des coefficients différents. La méthode fonctionne ici parce que les véhicules sont recadrés et vus sous le même angle (chapitre 3) ; elle serait moins robuste sur des images prises sous d'autres points de vue.
