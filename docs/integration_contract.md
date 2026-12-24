@@ -105,7 +105,7 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 | Conversion couleur | Validé : niveaux de gris, 1 canal (D003) |
 | Données prétraitées | Validé : `.npz` dans `data/processed/<train\|validation\|test>/`, lus avec `load_processed` ; non versionnés, régénérés par `prepare_dataset.py --export` (D006) |
 | Sélections DCT comparées | Proposé (notebook 03) : `global` avec *n* ∈ {64, 128, 256, 512} ; `block` 8 × 8 avec *n* ∈ {3, 6, 10} par bloc ; toujours suivies de `StandardScaler` |
-| Noyaux SVM | À compléter (Membre 2) |
+| Noyaux SVM | Essayés en T09 (notebook 04) : linéaire 74–76 %, polynomial 73–78 %, RBF 85–92 % sur val ; RBF retenu pour la recherche de T10 (C, gamma) |
 | Stratégie de validation | Proposé : réglage des paramètres sur `train` et `val` ; `test` utilisé une seule fois, pour l'évaluation finale (Membre 2 à confirmer) |
 | Format du modèle final | À compléter (Membre 2) |
 | Extension vidéo/webcam | À décider |
