@@ -75,7 +75,7 @@ Les images utilisées compliquent la tâche. Elles sont petites (100 × 100 pixe
 - Un **réglage des hyperparamètres par validation croisée**, avec la règle « un écart-type » pour préférer un modèle simple (chapitre 6).
 - Une **précision de 93,1 % sur l'ensemble de test** (IC 95 % : 91,0 – 94,7 %), du même ordre que le réseau convolutif léger proposé par les auteurs du dataset (92,9 %) [3]. Elle reste en dessous de leur réseau VGG16 affiné (99,2 %).
 - Un **indicateur d'hésitation** fondé sur l'écart entre les deux meilleurs scores du SVM. Sur la validation, les images signalées sont mal classées environ cinq fois plus souvent que les autres.
-- Une **application Streamlit** (image, photo webcam, vidéo sur une zone fixe), couverte par 209 tests automatiques, dont un test par critère d'acceptation du projet.
+- Une **application Streamlit** (image, photo webcam, vidéo sur une zone fixe), couverte par 210 tests automatiques, dont un test par critère d'acceptation du projet.
 
 ## 1.5 Organisation du travail
 
@@ -189,7 +189,7 @@ Pour un projet dont l'objectif est d'étudier une chaîne de traitement maîtris
 
 ## 2.7 Datasets publics
 
-Le tableau 2.1 résume les datasets examinés lors du choix des données. La comparaison détaillée, avec les licences, est dans le chapitre 3 et dans `docs/dataset_selection.md`.
+Le tableau 2.1 résume les datasets examinés lors du choix des données. La comparaison détaillée, avec les licences, se trouve dans `docs/dataset_selection.md` ; le chapitre 3 justifie le choix du dataset retenu.
 
 **Tableau 2.1 — Datasets publics de véhicules**
 
@@ -571,7 +571,7 @@ $$
 F_j = \frac{\sum_{k} n_k \left(\mu_{k,j} - \mu_j\right)^2}{\sum_{k} \sum_{i \in k} \left(x_{i,j} - \mu_{k,j}\right)^2}
 $$
 
-où $x_{i,j}$ est la valeur du coefficient *j* pour l'image *i*, $\mu_{k,j}$ sa moyenne dans la classe *k* (qui compte $n_k$ images) et $\mu_j$ sa moyenne générale. Un rapport élevé signifie que le coefficient prend des valeurs différentes selon la classe et voisines à l'intérieur d'une classe. Le calcul porte sur les 256 coefficients globaux de plus basse fréquence (carré 16 × 16), regroupés par tranches dans l'ordre zigzag (tableau 4.3).
+où $x_{i,j}$ est la valeur du coefficient *j* pour l'image *i*, $\mu_{k,j}$ sa moyenne dans la classe *k* (qui compte $n_k$ images) et $\mu_j$ sa moyenne générale. Un rapport élevé signifie que le coefficient prend des valeurs différentes selon la classe et voisines à l'intérieur d'une classe. Le calcul porte sur les 256 coefficients globaux du carré 16 × 16 de plus basse fréquence, ordonnés en zigzag et regroupés par tranches (tableau 4.3). Jusqu'au rang 119, cet ordre coïncide avec le parcours zigzag de toute la matrice ; au-delà, la dernière tranche du tableau en diffère légèrement.
 
 **Tableau 4.3 — Rapport de Fisher moyen par tranche de coefficients zigzag (DCT globale, ensemble d'entraînement)**
 
@@ -657,7 +657,7 @@ $$
 
 où $\mu_j$ et $\sigma_j$ sont la moyenne et l'écart-type du coefficient *j* **sur les images d'entraînement uniquement**. Ces deux valeurs sont apprises une fois, puis appliquées telles quelles aux images de validation, de test et de l'application.
 
-Le noyau RBF repose sur une distance euclidienne, à laquelle chaque coefficient contribue en proportion de sa dispersion. Parmi les 64 coefficients retenus, l'écart-type va de 3,7 pour le DC à environ 1,3 pour les rangs 1 à 15 et 0,6 pour les rangs 16 à 63. Sans standardisation, la distance serait dominée par le DC et les tout premiers coefficients, et les rangs 16 à 63, qui portent encore une information discriminante (tableau 4.3), compteraient peu. Lors des premiers essais, la standardisation a apporté 1,6 point de précision sur l'ensemble de validation (85,8 % contre 84,2 %).
+Le noyau RBF repose sur une distance euclidienne, à laquelle chaque coefficient contribue en proportion de sa dispersion. Parmi les 64 coefficients retenus, l'écart-type va de 3,7 pour le DC à environ 1,3 pour les rangs 1 à 15 et 0,6 pour les rangs 16 à 63. Sans standardisation, la distance serait dominée par le DC et les tout premiers coefficients, et les rangs 16 à 63, qui portent encore une information discriminante (tableau 4.3), compteraient peu. Lors des premiers essais, la standardisation a apporté 1,7 point de précision sur l'ensemble de validation (85,8 % contre 84,2 %).
 
 ## 4.5 Pipeline
 
@@ -771,7 +771,7 @@ Enfin, le notebook 06 réentraîne la configuration retenue et vérifie que l'on
 - **Sensibilité à la position.** La DCT globale décrit l'image entière : un même véhicule décalé ou à une autre échelle dans l'image donne des coefficients différents. La méthode fonctionne ici parce que les véhicules sont recadrés et vus sous le même angle (chapitre 3) ; elle serait moins robuste sur des images prises sous d'autres points de vue.
 - **Information limitée.** Garder 64 coefficients de basse fréquence élimine volontairement les détails fins, comme les roues, les vitrages ou les inscriptions, qui pourraient aider à séparer des classes proches comme `pickup` et `truck`. L'image est en outre en niveaux de gris (chapitre 3).
 - **Grille discrète.** *C* et γ n'ont été cherchés que sur 5 valeurs chacun ; un réglage plus fin pourrait gagner quelques dixièmes de point, du même ordre que l'incertitude des mesures.
-- **Choix sur l'ensemble de validation lors des premiers essais.** L'étape 2 a sélectionné la meilleure configuration parmi 21 sur le même ensemble de validation, ce qui rend son score légèrement optimiste. C'est pour cette raison que le choix final repose sur la validation croisée et que l'estimation finale vient du test.
+- **Choix sur l'ensemble de validation lors des premiers essais.** L'étape 2 a sélectionné la meilleure configuration parmi 21 essais (18 configurations distinctes, la référence ayant été répétée) sur le même ensemble de validation, ce qui rend son score légèrement optimiste. C'est pour cette raison que le choix final repose sur la validation croisée et que l'estimation finale vient du test.
 - **Un seul découpage.** Toutes les mesures reposent sur un seul découpage aléatoire des données, issues d'une seule caméra. Elles ne disent pas comment le modèle se comporterait sur des images d'une autre source.
 - **Pas de probabilités.** Le SVM fournit une classe et des scores, mais pas de probabilité calibrée. Obtenir une probabilité demanderait une étape de calibration supplémentaire.
 
@@ -853,7 +853,7 @@ L'application n'utilise pas ce fichier directement. Elle passe par la classe `Ve
 
 Les scores sont les sorties de `decision_function` du SVM. **Ce ne sont pas des probabilités** : l'application ne les affiche jamais en pourcentage.
 
-Un test vérifie le critère d'intégration du projet sur 12 images de test. Depuis le fichier brut, l'entrée 64 × 64 construite par l'application est **identique au bit près** à celle de l'entraînement, et le vecteur DCT aussi. Un autre test vérifie que le module redonne exactement les 720 prédictions de l'évaluation finale.
+Un test vérifie le critère d'intégration du projet sur 12 images de test. Depuis le fichier brut, l'entrée 64 × 64 construite par l'application est **identique au bit près** à celle de l'entraînement, et le vecteur DCT aussi. Un autre test vérifie que le module redonne exactement les prédictions de l'évaluation finale sur 60 images (10 par classe) ; le notebook `06_final_results.ipynb` fait la même vérification sur les 720 images de test.
 
 ## 5.5 Application
 
@@ -1053,7 +1053,7 @@ La DCT par blocs atteint au mieux 89,3 %, avec 1 ou 2 coefficients par bloc, et 
 La meilleure configuration de cette étape est la DCT globale avec 64 coefficients, RBF et *C* = 10 : **92,2 %** sur la validation (F1 macro 0,922). Deux réserves empêchent toutefois de la retenir telle quelle :
 
 - **γ dépend de *n*.** Avec `gamma="scale"`, γ vaut 1/*n* : 0,016 pour 64 coefficients, 0,004 pour 256. La baisse observée au-delà de 64 coefficients peut donc venir en partie d'un γ trop petit, et non du nombre de coefficients lui-même.
-- **Sélection sur la validation.** La meilleure des 21 configurations a été choisie d'après son score sur la validation, ce qui rend ce score optimiste.
+- **Sélection sur la validation.** Le meilleur des 21 essais (18 configurations distinctes) a été choisi d'après son score sur la validation, ce qui rend ce score optimiste.
 
 La recherche suivante règle donc *n*, *C* et γ conjointement, par validation croisée sur l'ensemble d'entraînement.
 
@@ -1081,9 +1081,11 @@ Le tableau 6.4 donne, pour chaque sélection de coefficients, le couple (*C*, γ
 | Globale | 64 | 3 | 0,02 | 89,6 % | 1,1 | 99,5 % |
 | Globale | 80 | 10 | 0,01 | **89,7 %** | 1,4 | 99,9 % |
 | Globale | 96 | 10 | 0,01 | 89,4 % | 1,7 | 100 % |
-| Globale | 128 | 30 | 0,01 | 89,2 % | 1,3 | 100 % |
+| Globale | 128 | 10 ¹ | 0,01 | 89,2 % | 1,3 | 100 % |
 | Blocs 8 × 8 | 1 par bloc | 10 | 0,02 | 86,4 % | 1,3 | 99,9 % |
 | Blocs 8 × 8 | 2 par bloc | 30 | 0,01 | 86,5 % | 1,2 | 100 % |
+
+¹ À égalité exacte avec *C* = 30 et *C* = 100 (même précision et même écart-type) : on indique le plus petit *C*, le plus régulier.
 
 ![](../figures/svm_grid_search.png)
 
@@ -1175,9 +1177,9 @@ Les 50 erreurs de test se concentrent sur quelques paires de classes (tableau 6.
 | Autres (`car` / `minibus`, `bike` / `minibus`, `juggernaut` / `pickup`) | 4 | 2, 1 et 1 |
 | **Total** | **50** | |
 
-Ces paires correspondent aux ressemblances relevées lors de l'exploration du dataset (chapitre 3, section 3.3.2) : petits camions et pick-up, utilitaires et minibus, porteurs et poids lourds articulés. À l'inverse, certaines confusions sont absentes du test : aucune voiture n'y est prise pour un poids lourd, et aucun deux-roues pour une voiture.
+L'exploration du dataset (chapitre 3, section 3.3.2) laissait prévoir des confusions entre `truck` et `pickup`, qui se retrouvent ici, et entre `car` et `minibus`, qui restent rares (2 erreurs). Elle n'avait pas anticipé les deux autres paires importantes : `truck` / `minibus` (camions à caisse fermée proches des fourgons) et `juggernaut` / `truck` (porteurs et poids lourds articulés). À l'inverse, certaines confusions sont absentes du test : aucune voiture n'y est prise pour un poids lourd, et aucun deux-roues pour une voiture.
 
-D'un ensemble à l'autre, les paires confondues sont les mêmes, mais leur ordre change. En validation, les confusions les plus fréquentes étaient `pickup` → `car` (7) et `truck` → `juggernaut` (7) ; en test, ce sont `truck` → `minibus` (8) et `car` → `pickup` (7). Avec 2 à 8 erreurs par case, ces variations s'expliquent par le hasard de l'échantillonnage. Il ne faut donc pas sur-interpréter l'ordre exact des confusions.
+D'un ensemble à l'autre, les paires confondues sont les mêmes, mais leur ordre change. En validation, les confusions les plus fréquentes étaient `pickup` → `car` (7) et `truck` → `juggernaut` (7) ; en test, ce sont `truck` → `minibus` (8) et `car` → `pickup` (7). Avec 1 à 8 erreurs par case, ces variations s'expliquent par le hasard de l'échantillonnage. Il ne faut donc pas sur-interpréter l'ordre exact des confusions.
 
 ### 6.4.4 Analyse des erreurs
 
@@ -1204,7 +1206,7 @@ La prédiction prend environ **0,54 ms par image** (DCT, standardisation et SVM,
 
 ### 6.5.1 Ce qui a le plus compté
 
-Parmi tous les choix testés, **la sélection des coefficients DCT** est celui qui a le plus d'effet. Passer de 256 à 64 coefficients a fait gagner plus de 6 points lors des premiers essais (85,8 % à 92,2 %), alors que le choix du noyau RBF plutôt que polynomial en apportait environ 7, et la standardisation 1,6. Une fois γ correctement réglé, l'effet du nombre de coefficients s'atténue entre 64 et 128, mais garder peu de coefficients reste utile : à précision égale, le modèle est plus simple et plus rapide. Ce résultat valide la démarche du chapitre 4 : choisir les coefficients d'après leur pouvoir discriminant plutôt que d'après l'énergie conservée. 64 coefficients conservent seulement 70 % de l'énergie hors DC, mais l'essentiel de l'information qui distingue les classes.
+Parmi tous les choix testés, **la sélection des coefficients DCT** est celui qui a le plus d'effet. Passer de 256 à 64 coefficients a fait gagner plus de 6 points lors des premiers essais (85,8 % à 92,2 %), alors que le choix du noyau RBF plutôt que polynomial en apportait environ 7, et la standardisation 1,7. Une fois γ correctement réglé, l'effet du nombre de coefficients s'atténue entre 64 et 128, mais garder peu de coefficients reste utile : à précision égale, le modèle est plus simple et plus rapide. Ce résultat valide la démarche du chapitre 4 : choisir les coefficients d'après leur pouvoir discriminant plutôt que d'après l'énergie conservée. 64 coefficients conservent seulement 70 % de l'énergie hors DC, mais l'essentiel de l'information qui distingue les classes.
 
 Le réglage conjoint de γ et du nombre de coefficients a aussi évité une conclusion erronée. Les premiers essais semblaient montrer un optimum marqué à 64 coefficients ; la recherche sur grille montre qu'il s'agissait en partie d'un effet de γ, et que les performances sont en réalité stables entre 64 et 128 coefficients.
 
@@ -1230,7 +1232,7 @@ Le modèle atteint 99,5 % sur l'ensemble d'entraînement, contre 93,1 % sur le t
 - **Une seule caméra.** Toutes les images, y compris celles du test, proviennent de la même caméra, avec le même angle et le même fond. Les 93,1 % mesurés valent pour des images de cette origine. Rien ne garantit ce niveau de précision avec une autre caméra, un autre point de vue ou d'autres conditions d'éclairage ; une baisse importante est probable.
 - **Vues proches d'un même véhicule.** Les images sont extraites de vidéos, sans identifiant de séquence. Des vues proches d'un même véhicule peuvent se trouver à la fois dans l'ensemble d'entraînement et dans celui de test, ce qui peut rendre le résultat légèrement optimiste (chapitre 3, section 3.7).
 - **Incertitude statistique.** Avec 720 images de test, la précision est connue à environ ± 2 points (intervalle de 91,0 à 94,7 %). Les différences de quelques images entre classes ou entre paires de confusions ne sont pas significatives.
-- **Un seul découpage.** Les résultats reposent sur un seul découpage aléatoire des données. Un autre découpage donnerait des chiffres un peu différents, de l'ordre de l'écart-type observé entre les plis de la validation croisée (1 à 1,5 point).
+- **Un seul découpage.** Les résultats reposent sur un seul découpage aléatoire des données. Un autre découpage donnerait des chiffres un peu différents, de l'ordre de l'écart-type observé entre les plis de la validation croisée (1,1 à 1,7 point).
 - **Test utilisé une seule fois.** Le test a servi à évaluer la configuration retenue, et à elle seule. Toute modification ultérieure du modèle devrait être choisie par validation croisée ou sur l'ensemble de validation, et non d'après les résultats présentés ici.
 
 ## 6.7 Conclusion
@@ -1252,10 +1254,10 @@ La réponse est **oui, avec une précision du même ordre qu'un petit réseau co
 3. il standardise ces coefficients ;
 4. il les classe avec un SVM à noyau RBF (*C* = 3, γ = 0,02).
 
-Sur 720 images de test qui n'avaient servi à aucun choix, il atteint **93,1 %** de précision (intervalle de confiance à 95 % : 91,0 à 94,7 %), avec un F1 macro de 0,931. Sur les mêmes images, les auteurs du dataset rapportent 92,9 % pour leur réseau convolutif léger et 99,2 % pour un VGG16 affiné [3]. Les découpages diffèrent, et la comparaison n'indique donc qu'un ordre de grandeur.
+Sur 720 images de test qui n'avaient servi à aucun choix, il atteint **93,1 %** de précision (intervalle de confiance à 95 % : 91,0 à 94,7 %), avec un F1 macro de 0,931. Sur le même dataset, les auteurs rapportent 92,9 % pour leur réseau convolutif léger et 99,2 % pour un VGG16 affiné [3]. Les découpages diffèrent, et la comparaison n'indique donc qu'un ordre de grandeur.
 
 Les points saillants des expériences sont les suivants :
-- **L'information utile est dans les basses fréquences**, mais il ne faut pas en garder trop. Avec 64 coefficients, la précision de validation est de 92 % ; avec 256, elle descend à 86 %. Les coefficients supplémentaires apportent surtout du bruit au SVM. Le nombre de coefficients est le paramètre qui a le plus compté.
+- **L'information utile est dans les basses fréquences**, mais il ne faut pas en garder trop. Avec 64 coefficients, la précision de validation est de 92 % ; avec 256, elle descend à 86 %. Une partie de cet écart venait toutefois du réglage de γ : une fois γ réglé pour chaque nombre de coefficients, les résultats sont stables entre 64 et 128 coefficients (89,2 à 89,7 % en validation croisée). Le nombre de coefficients reste le paramètre qui a le plus compté.
 - **La standardisation aide, sans être décisive** : sans elle, les coefficients de grande amplitude dominent le noyau RBF, et la précision de validation passe de 85,8 % à 84,2 % dans la configuration de référence.
 - **Les erreurs se concentrent sur des classes proches** : `truck` / `minibus` et `pickup` / `car`. Les motos et les poids lourds articulés sont presque toujours reconnus.
 - **Le modèle est léger et rapide** : 1,3 Mo et environ 0,5 ms par image, sans processeur graphique.

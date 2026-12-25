@@ -74,7 +74,7 @@ L'application n'utilise pas ce fichier directement. Elle passe par la classe `Ve
 
 Les scores sont les sorties de `decision_function` du SVM. **Ce ne sont pas des probabilités** : l'application ne les affiche jamais en pourcentage.
 
-Un test vérifie le critère d'intégration du projet sur 12 images de test. Depuis le fichier brut, l'entrée 64 × 64 construite par l'application est **identique au bit près** à celle de l'entraînement, et le vecteur DCT aussi. Un autre test vérifie que le module redonne exactement les 720 prédictions de l'évaluation finale.
+Un test vérifie le critère d'intégration du projet sur 12 images de test. Depuis le fichier brut, l'entrée 64 × 64 construite par l'application est **identique au bit près** à celle de l'entraînement, et le vecteur DCT aussi. Un autre test vérifie que le module redonne exactement les prédictions de l'évaluation finale sur 60 images (10 par classe) ; le notebook `06_final_results.ipynb` fait la même vérification sur les 720 images de test.
 
 ## 5.5 Application
 

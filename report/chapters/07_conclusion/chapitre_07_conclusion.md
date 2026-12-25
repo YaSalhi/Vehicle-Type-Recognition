@@ -12,10 +12,10 @@ La réponse est **oui, avec une précision du même ordre qu'un petit réseau co
 3. il standardise ces coefficients ;
 4. il les classe avec un SVM à noyau RBF (*C* = 3, γ = 0,02).
 
-Sur 720 images de test qui n'avaient servi à aucun choix, il atteint **93,1 %** de précision (intervalle de confiance à 95 % : 91,0 à 94,7 %), avec un F1 macro de 0,931. Sur les mêmes images, les auteurs du dataset rapportent 92,9 % pour leur réseau convolutif léger et 99,2 % pour un VGG16 affiné [1]. Les découpages diffèrent, et la comparaison n'indique donc qu'un ordre de grandeur.
+Sur 720 images de test qui n'avaient servi à aucun choix, il atteint **93,1 %** de précision (intervalle de confiance à 95 % : 91,0 à 94,7 %), avec un F1 macro de 0,931. Sur le même dataset, les auteurs rapportent 92,9 % pour leur réseau convolutif léger et 99,2 % pour un VGG16 affiné [1]. Les découpages diffèrent, et la comparaison n'indique donc qu'un ordre de grandeur.
 
 Les points saillants des expériences sont les suivants :
-- **L'information utile est dans les basses fréquences**, mais il ne faut pas en garder trop. Avec 64 coefficients, la précision de validation est de 92 % ; avec 256, elle descend à 86 %. Les coefficients supplémentaires apportent surtout du bruit au SVM. Le nombre de coefficients est le paramètre qui a le plus compté.
+- **L'information utile est dans les basses fréquences**, mais il ne faut pas en garder trop. Avec 64 coefficients, la précision de validation est de 92 % ; avec 256, elle descend à 86 %. Une partie de cet écart venait toutefois du réglage de γ : une fois γ réglé pour chaque nombre de coefficients, les résultats sont stables entre 64 et 128 coefficients (89,2 à 89,7 % en validation croisée). Le nombre de coefficients reste le paramètre qui a le plus compté.
 - **La standardisation aide, sans être décisive** : sans elle, les coefficients de grande amplitude dominent le noyau RBF, et la précision de validation passe de 85,8 % à 84,2 % dans la configuration de référence.
 - **Les erreurs se concentrent sur des classes proches** : `truck` / `minibus` et `pickup` / `car`. Les motos et les poids lourds articulés sont presque toujours reconnus.
 - **Le modèle est léger et rapide** : 1,3 Mo et environ 0,5 ms par image, sans processeur graphique.
