@@ -24,7 +24,7 @@
 
 | Fichier / dossier | Action attendue | Livrable / résultat |
 |---|---|---|
-| `data/raw/dataset_primary/` | Alimenter localement avec le dataset principal, sans altérer les originaux | Dataset source local |
+| `data/raw/Dataset_Vehicles/` | Alimenter localement avec le dataset principal, sans altérer les originaux (D007) | Dataset source local |
 | `data/raw/dataset_secondary/` | Ajouter le dataset complémentaire si retenu | Dataset complémentaire local |
 | `data/interim/` | Conserver les résultats temporaires de préparation | Fichiers intermédiaires documentés |
 | `data/processed/train/` | Organiser les données d'entraînement selon le format retenu | Données train préparées |
