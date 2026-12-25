@@ -7,7 +7,7 @@ Statuts proposés : `À faire` · `En cours` · `À relire` · `Bloqué` · `Ter
 | ID | Tâche | Responsable | Dépendance | Statut | Échéance | Lien / remarque |
 |---|---|---|---|---|---|---|
 | T01 | Valider la problématique et le périmètre | Tous | — | À faire | Semaine 1 | |
-| T02 | Comparer les datasets et licences | Membre 1 | T01 | En cours | Semaine 1 | Le dataset retenu est documenté (source, licence CC-BY 4.0, critères) dans `docs/dataset_selection.md`. Il manque la comparaison avec les autres datasets envisagés. |
+| T02 | Comparer les datasets et licences | Membre 1 | T01 | À relire | Semaine 1 | Le dataset retenu est documenté (source, licence CC-BY 4.0, critères) dans `docs/dataset_selection.md`. Comparaison avec BIT-Vehicle, MIO-TCD, Stanford Cars et CompCars ajoutée le 25/12/2026 par le Membre 2 (`dataset_selection.md`), à relire par le Membre 1. |
 | T03 | Choisir le dataset principal et les classes | Tous (M1 pilote) | T02 | Terminé | Semaine 1 | Zenodo 6634554 et les 6 classes (`class_mapping.json`), validés par les trois membres (D001, D002). |
 | T04 | Définir les formats d'entrée/sortie des modules | Tous (M3 pilote) | T01 | À faire | Semaine 1 | `integration_contract.md` |
 | T05 | Explorer et contrôler le dataset | Membre 1 | T03 | Terminé | Semaine 2 | `notebooks/01_dataset_exploration.ipynb`, figures dans `report/figures/` (PR #1). Source du dataset corrigée (PR #2). Vérification visuelle des étiquettes conclue (PR #8). |
@@ -30,4 +30,4 @@ Statuts proposés : `À faire` · `En cours` · `À relire` · `Bloqué` · `Ter
 | Date | ID tâche | Blocage | Personne concernée | Action décidée | Responsable de l'action | État |
 |---|---|---|---|---|---|---|
 | 2026-12-14 | T03, T06, T07 | Décisions D001, D002, D003, D006 et contrat d'intégration proposés mais non validés. Le 24/12/2026 : D001, D002, D003 et D006 validés, PR #5 fusionnée, T03, T06 et T07 terminées. | Tous | Valider en réunion, puis fusionner la PR #5 | Membre 3 (coordination), Membre 1 | Résolu |
-| 2026-12-14 | T06 | Choix entre `data/raw/dataset_primary/` (prévu par la structure) et `data/raw/Dataset_Vehicles/` (utilisé par le code) | Membre 1 | À trancher, puis consigner dans `decision_log.md` | Membre 1 | Ouvert |
+| 2026-12-14 | T06 | Choix entre `data/raw/dataset_primary/` (prévu par la structure) et `data/raw/Dataset_Vehicles/` (utilisé par le code) | Membre 1 | À trancher, puis consigner dans `decision_log.md`. Le 25/12/2026 : `data/raw/Dataset_Vehicles/` proposé (D007), structure et `.gitignore` corrigés | Membre 1 | Proposé, à valider |
