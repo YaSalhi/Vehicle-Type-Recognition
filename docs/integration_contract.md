@@ -95,7 +95,9 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 - **Risque restant :** les images viennent d'une même caméra et n'ont pas d'identifiant de séquence. Des images quasi identiques, prises à des instants proches, peuvent se trouver dans des ensembles différents (par exemple car59 et car60). Ce risque est à mentionner dans le rapport.
 - **Métadonnées :** source, nettoyage et effectifs sont dans `data/metadata/dataset_info.json`.
 
-## 5. Configuration initiale à décider
+## 5. Configuration retenue
+
+> Ce tableau était la liste des choix à faire au démarrage ; il donne maintenant la décision prise pour chacun et son statut (voir `decision_log.md`).
 
 | Paramètre | Décision de l'équipe |
 |---|---|
