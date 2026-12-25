@@ -1,0 +1,70 @@
+# Plan de travail pour terminer le projet
+
+> Rédigé le 25/12/2026 par le Membre 2 (SALHI Yassine), qui prend en charge, avec l'accord de l'équipe, les tâches restantes des trois rôles.
+> Tout ce qui est produit dans ce cadre reste **à relire et à valider** par le membre responsable du rôle concerné (`docs/file_ownership.md`) : les statuts passent à « À relire », jamais directement à « Terminé », et les nouvelles décisions sont inscrites comme « Proposé ».
+
+## 1. Point de départ
+
+État de `develop` au 24/12/2026 (PR #1 à #25) :
+
+| Domaine | État |
+|---|---|
+| Données (Membre 1) | Dataset, nettoyage, découpage, prétraitement et données préparées terminés (T03, T05–T07). T02 incomplète (pas de comparaison avec d'autres datasets). Blocage ouvert : `data/raw/dataset_primary/` (structure) contre `data/raw/Dataset_Vehicles/` (code). Deux commits du chapitre 3 sur `feature/member1-data`, sans PR |
+| DCT, SVM, évaluation (Membre 2) | T08–T11 faites, à relire. Modèle final (93,1 % sur test), module de prédiction, notebooks 03–06, chapitres 4 et 6. Scripts `train_model.py` et `evaluate_model.py` sur `feature/member2-dct-svm`, sans PR. D004 et D005 proposées |
+| Application (Membre 3) | Rien de fait : `app.py`, `src/application/*`, `src/utils/*`, `scripts/run_application.py`, `tests/test_application.py` vides (T04, T12–T15) |
+| Rapport | Chapitres 3, 4 et 6 écrits ; chapitres 1, 2, 5 et 7 à écrire ; ni bibliographie commune, ni assemblage, ni PDF (T16, T17) |
+| Dépôt | README encore celui du squelette (« fichiers Python volontairement vides ») ; dépendances non figées (T18) |
+
+## 2. Organisation Git
+
+- **Branche centrale** : `integration/projet-complet`, créée depuis `develop`. Elle reçoit toutes les tâches ci-dessous ; elle sera proposée ensuite en PR vers `develop`, puis de `develop` vers `main`, par l'équipe.
+- **Une branche par tâche** : `task/NN-nom`, créée depuis la branche centrale, fusionnée dans la branche centrale (`--no-ff`) une fois la tâche terminée et les tests passés.
+- **`main` et `develop` ne sont pas modifiées.**
+- Les branches existantes non fusionnées (`feature/member1-data`, `feature/member2-dct-svm`) sont fusionnées dans la branche centrale pour ne rien perdre.
+- Chaque fusion est précédée de `pytest` ; les notebooks modifiés sont réexécutés.
+
+## 3. Tâches
+
+| N° | Branche | Rôle d'origine | Tâche(s) du tableau | Contenu | Critère de fin |
+|---|---|---|---|---|---|
+| 00 | `task/00-plan-travail` | — | — | Ce plan | Plan relu dans la branche centrale |
+| 01 | *(fusion)* `feature/member1-data`, `feature/member2-dct-svm` | M1, M2 | T16, T18 | Chapitre 3 complété ; scripts d'entraînement et d'évaluation | Fusion sans conflit, tests verts |
+| 02 | `task/02-datasets-structure` | M1 | T02, blocage T06 | Comparaison du dataset retenu avec 3 à 4 datasets publics (taille, classes, origine, licence) dans `dataset_selection.md` ; décision sur le dossier des données brutes (D007) et mise à jour de la structure | Critères de choix explicites et sources vérifiables |
+| 03 | `task/03-utils` | M3 | T04 | `src/utils/` : chemins, configuration de l'application, journalisation | Modules testés et utilisés par l'application |
+| 04 | `task/04-interface-image` | M3 | T12, T13 | `src/application/image_interface.py` (lecture d'image téléversée, recadrage ROI, prédiction via `load_predictor`, mise en forme des scores) ; `app.py` (interface Streamlit) ; `scripts/run_application.py` ; décision D008 (interface Streamlit) | Une image fournie par l'utilisateur donne une classe prédite (critère d'acceptation 1) |
+| 05 | `task/05-video-webcam` | M3 | T15 (optionnelle) | `video_processor.py` (lecture d'une vidéo, ROI fixe, échantillonnage des trames, vote temporel, vidéo annotée) ; `webcam_processor.py` (flux caméra avec ROI choisie à la souris) ; onglet vidéo dans l'application ; décision D009 | Vidéo de test classée image par image, sans réimplémenter le prétraitement |
+| 06 | `task/06-tests-systeme` | Tous (M3 pilote) | T14 | `tests/test_application.py` : interface, vidéo, application Streamlit lancée sans navigateur (`AppTest`), chaîne complète fichier → classe ; compte rendu des tests | Tous les tests passent ; scénarios documentés |
+| 07 | `task/07-documentation` | Tous (M3 pilote) | T04, T18 | README complet (installation, données, commandes, résultats, structure) ; `architecture.md`, contrat d'intégration (§5 vidéo, §7 application), `file_ownership.md`, `project_tree.txt` ; dépendances figées avec les versions testées | Un nouvel arrivant peut tout reproduire avec le README |
+| 08 | `task/08-rapport-ch1-ch2` | M3, tous | T16 | Chapitre 1 (introduction) et chapitre 2 (état de l'art : reconnaissance de véhicules, DCT, SVM, travaux proches) | Références vérifiables |
+| 09 | `task/09-rapport-ch5-ch7` | M3 | T16 | Chapitre 5 (implémentation : architecture, modules, application, tests) et chapitre 7 (conclusion, limites, perspectives) | Cohérents avec le code livré |
+| 10 | `task/10-rapport-final` | M3 | T17 | Page de titre, résumé, abstract, table des matières, bibliographie commune ; script `scripts/build_report.py` qui assemble les chapitres ; rapport final en Markdown, DOCX et PDF dans `report/final/` | PDF lisible, figures et formules rendues |
+| 11 | `task/11-suivi` | Tous | — | Mise à jour de `task_board.md`, `decision_log.md`, `report_plan.md` | Statuts cohérents avec l'état réel |
+| 12+ | `task/12-revue-*` | — | — | Revues critiques successives de tout le projet et corrections | Voir section 5 |
+
+## 4. Ordre et dépendances
+
+1. 00 → 01 (base de travail complète).
+2. 02 et 03 en premier (indépendantes).
+3. 04 dépend de 03 ; 05 dépend de 04 ; 06 dépend de 04 et 05.
+4. 07 après 04–06 (décrire ce qui existe réellement).
+5. 08 et 09 après 06 (le chapitre 5 décrit l'application livrée) ; 10 après tous les chapitres ; 11 en dernier.
+
+## 5. Revue critique continue
+
+Après la dernière tâche, des revues complètes du dépôt sont menées à intervalles réguliers. Chacune vérifie :
+
+- **Exactitude** : chaque chiffre du rapport et du README correspond à un fichier de `results/` ou à un notebook ;
+- **Cohérence** : mêmes valeurs, mêmes noms et mêmes statuts dans le code, les documents et le rapport ;
+- **Choix techniques** : pertinence et limites (prétraitement, sélection DCT, protocole, interface), alternatives non explorées ;
+- **Qualité du code** : tests, cas d'erreur, duplication, dépendances ;
+- **Reproductibilité** : commandes du README réellement exécutables.
+
+Les corrections sont faites sur des branches `task/12-revue-…`, fusionnées dans la branche centrale.
+
+## 6. Ce qui reste à l'équipe
+
+Ces points ne peuvent pas être faits à la place des membres :
+
+- valider en réunion les décisions proposées (D004, D005, D007 à D009) ;
+- relire les tâches et chapitres produits pour un autre rôle, puis passer leurs statuts à « Terminé » ;
+- ouvrir les PR `integration/projet-complet` → `develop`, puis `develop` → `main`.
