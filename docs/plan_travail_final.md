@@ -41,6 +41,10 @@
 | 11 | `task/11-suivi` | Tous | — | Mise à jour de `task_board.md`, `decision_log.md`, `report_plan.md` | Statuts cohérents avec l'état réel |
 | 12+ | `task/12-revue-*` | — | — | Revues critiques successives de tout le projet et corrections | Voir section 5 |
 
+## 3 bis. Avancement (25/12/2026)
+
+Tâches 00 à 11 réalisées, chacune sur sa branche `task/NN-…` et fusionnée (`--no-ff`) dans `integration/projet-complet`. Suite de tests : 210 réussis. Rapport assemblé dans `report/final/` (61 pages). Les revues critiques (tâches 12 et suivantes) sont consignées dans la section 7.
+
 ## 4. Ordre et dépendances
 
 1. 00 → 01 (base de travail complète).
@@ -68,3 +72,9 @@ Ces points ne peuvent pas être faits à la place des membres :
 - valider en réunion les décisions proposées (D004, D005, D007 à D009) ;
 - relire les tâches et chapitres produits pour un autre rôle, puis passer leurs statuts à « Terminé » ;
 - ouvrir les PR `integration/projet-complet` → `develop`, puis `develop` → `main`.
+- compléter la page de titre du rapport (`report/front/metadata.yaml` : établissement, encadrant), puis relancer `python scripts/build_report.py`.
+
+## 7. Journal des revues critiques
+
+| Revue | Branche | Constats | Corrections |
+|---|---|---|---|

@@ -44,7 +44,7 @@ Les images utilisées compliquent la tâche. Elles sont petites (100 × 100 pixe
 - Un **réglage des hyperparamètres par validation croisée**, avec la règle « un écart-type » pour préférer un modèle simple (chapitre 6).
 - Une **précision de 93,1 % sur l'ensemble de test** (IC 95 % : 91,0 – 94,7 %), du même ordre que le réseau convolutif léger proposé par les auteurs du dataset (92,9 %) [3]. Elle reste en dessous de leur réseau VGG16 affiné (99,2 %).
 - Un **indicateur d'hésitation** fondé sur l'écart entre les deux meilleurs scores du SVM. Sur la validation, les images signalées sont mal classées environ cinq fois plus souvent que les autres.
-- Une **application Streamlit** (image, photo webcam, vidéo sur une zone fixe), couverte par 209 tests automatiques, dont un test par critère d'acceptation du projet.
+- Une **application Streamlit** (image, photo webcam, vidéo sur une zone fixe), couverte par 210 tests automatiques, dont un test par critère d'acceptation du projet.
 
 ## 1.5 Organisation du travail
 

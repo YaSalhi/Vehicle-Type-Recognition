@@ -99,7 +99,7 @@ python scripts/evaluate_model.py --split test                               # mo
 ### Tests
 
 ```bash
-python -m pytest                             # 207 tests, environ 1 minute
+python -m pytest                             # 210 tests, environ 1 minute
 python -m pytest tests/test_systeme.py       # critères d'acceptation seulement
 ```
 
