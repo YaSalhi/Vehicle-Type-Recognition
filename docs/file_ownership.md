@@ -79,6 +79,7 @@
 | `src/utils/config.py` | Centraliser les paramètres applicatifs convenus | Configuration commune |
 | `src/utils/paths.py` | Centraliser les chemins du projet | Gestion des chemins |
 | `src/utils/logger.py` | Définir la journalisation applicative si nécessaire | Journaux applicatifs |
+| `tests/test_utils.py` | Vérifier chemins, configuration et journalisation | Tests des utilitaires |
 | `scripts/prepare_dataset.py` | Préparer le point d'entrée de préparation des données avec le Membre 1 | Commande de préparation |
 | `scripts/train_model.py` | Préparer le point d'entrée d'entraînement avec le Membre 2 | Commande d'entraînement |
 | `scripts/evaluate_model.py` | Préparer le point d'entrée d'évaluation avec le Membre 2 | Commande d'évaluation |
