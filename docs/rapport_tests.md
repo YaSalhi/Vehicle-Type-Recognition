@@ -16,7 +16,7 @@ Commande : `python -m pytest` depuis la racine du dépôt.
 
 ## 2. Résultat global
 
-**207 tests, 207 réussis, 0 échec, 0 ignoré**, en 63 s environ.
+**210 tests, 210 réussis, 0 échec, 0 ignoré**, en 75 s environ.
 
 Les tests qui ont besoin du modèle final ou des images brutes sont **ignorés** (et non en échec) si ces fichiers sont absents, par exemple sur un clone sans les données. Sur un tel clone, il reste les tests sur données synthétiques.
 
@@ -31,8 +31,8 @@ Les tests qui ont besoin du modèle final ou des images brutes sont **ignorés**
 | `test_model_predictor.py` | 21 | Chargement du modèle, préparation des entrées (chemin, PIL, tableau, BGR), scores, prédictions identiques à l'évaluation finale |
 | `test_scripts_model.py` | 11 | `train_model.py` et `evaluate_model.py` : entraînement puis évaluation, configuration retenue redonnant le modèle final |
 | `test_utils.py` | 9 | Chemins, configuration de l'application (`VTR_*`), journalisation |
-| `test_application.py` | 33 | Interface image (lecture, EXIF, refus, ROI), vidéo (vidéo synthétique, lissage, export annoté, vidéo de démonstration), webcam simulée, application Streamlit lancée sans navigateur |
-| `test_systeme.py` | 14 | Un test par critère d'acceptation, par les commandes qu'un utilisateur lance réellement (section 3) |
+| `test_application.py` | 34 | Interface image (lecture, EXIF, refus dont image démesurée, ROI), vidéo (vidéo synthétique, lissage, export annoté, vidéo de démonstration), webcam simulée, application Streamlit lancée sans navigateur |
+| `test_systeme.py` | 16 | Un test (ou plus) par critère d'acceptation, par les commandes qu'un utilisateur lance réellement (section 3) |
 
 ## 3. Critères d'acceptation
 
@@ -44,7 +44,7 @@ Les critères sont ceux de `docs/project_specification.md`.
 | 2 | La chaîne de prédiction réutilise exactement le prétraitement et l'extracteur DCT du modèle entraîné | `test_critere2_meme_vecteur_de_caracteristiques` : pour 12 images, l'entrée 64 × 64 de l'application est identique, au bit près, à celle de `load_and_preprocess` (entraînement), et le vecteur DCT aussi. L'extracteur du pipeline est la classe partagée `src.features.dct_extractor.DCTExtractor` (critère d'intégration du contrat, §6) | Validé |
 | 3 | Les résultats sont calculés sur un ensemble de test isolé | `test_critere3_test_isole_et_resultats_coherents` : aucune image du test dans train ou val ; les prédictions publiées portent exactement sur les 720 images du test et redonnent 93,06 %. `test_critere3_modele_entraine_sur_train_seulement` : le SVM a été ajusté sur 3 355 images, soit l'ensemble d'entraînement seul. Le test n'a servi qu'une fois (T11), après le choix de la configuration sur la validation (D004, D005) | Validé |
 | 4 | Les expériences et paramètres sont traçables | `test_critere4_tracabilite` : `results/logs/experiments.jsonl` contient toutes les expériences avec leurs paramètres ; la configuration du modèle enregistré est celle de `resultats_finaux_synthese.csv` ; les décisions citées dans la fiche du modèle existent dans `decision_log.md` | Validé |
-| 5 | Le dépôt contient les instructions permettant de reproduire l'entraînement et la prédiction | `test_critere5_scripts_documentes` : les 6 scripts répondent à `--help`. La reproduction complète est vérifiée par `notebooks/06_final_results.ipynb` (17 vérifications sur 17) et par `test_configuration_retenue_redonne_le_modele_final`. Les commandes sont décrites dans le `README.md` | Validé |
+| 5 | Le dépôt contient les instructions permettant de reproduire l'entraînement et la prédiction | `test_critere5_scripts_documentes` : les 6 scripts répondent à `--help`. `test_critere5_readme_cite_des_commandes_existantes` : le README cite les commandes de préparation, d'entraînement, d'évaluation, de prédiction et de lancement, et elles existent. `test_critere5_dependances_figees` : toutes les dépendances de `requirements.txt` ont une version fixée. La reproduction complète est vérifiée par `notebooks/06_final_results.ipynb` (17 vérifications sur 17) et par `test_configuration_retenue_redonne_le_modele_final`. Les commandes sont décrites dans le `README.md` | Validé |
 | 6 | Le rapport décrit les limites et ne présente pas la classification comme une détection d'objets | `test_critere6_application_annonce_ses_limites` : l'onglet « À propos » de l'application dit « classification, pas détection » et que les scores ne sont pas des probabilités. Pour le rapport, la vérification est une relecture (chapitres 6 et 7) | Validé pour l'application ; rapport à relire |
 
 ## 4. Scénarios de l'application vérifiés
