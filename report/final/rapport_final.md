@@ -800,7 +800,7 @@ Un principe guide toute l'implémentation : **l'entraînement et l'utilisation p
 
 | Élément | Choix |
 |---|---|
-| Langage | Python 3.14 (compatible 3.11 et plus) |
+| Langage | Python 3.14 (3.12 au minimum, imposé par les versions de NumPy, SciPy et scikit-learn) |
 | Calcul et apprentissage | NumPy 2.5, SciPy 1.18 (DCT : `scipy.fft.dctn`), scikit-learn 1.10 (`StandardScaler`, `SVC`, `Pipeline`, validation croisée), pandas 3.1 |
 | Images et vidéo | Pillow 13 (lecture, redimensionnement bilinéaire), OpenCV 5.1 (vidéo et webcam) |
 | Application | Streamlit 1.69 |

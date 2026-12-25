@@ -22,7 +22,7 @@ Les confusions les plus fréquentes concernent les paires `pickup` / `car` et `t
 
 ## Installation
 
-Python 3.11 ou plus récent (testé avec Python 3.14 sous Windows 11).
+Python 3.12 ou plus récent, imposé par les versions figées de NumPy, SciPy et scikit-learn (testé avec Python 3.14 sous Windows 11).
 
 ```bash
 python -m venv .venv
@@ -94,7 +94,7 @@ python scripts/evaluate_model.py --model models/experiments/<fichier>.joblib --s
 python scripts/evaluate_model.py --split test                               # modèle final, à ne faire qu'une fois
 ```
 
-`train_model.py` écrit le modèle dans `models/experiments/` et ajoute une ligne dans `results/logs/experiments.jsonl`. `notebooks/06_final_results.ipynb` réentraîne la configuration retenue et vérifie que l'on retrouve exactement le modèle et les résultats publiés (17 vérifications).
+`train_model.py` écrit le modèle dans `models/experiments/` et ajoute une ligne dans `results/logs/experiments.jsonl`. Pour seulement vérifier la reproduction sans modifier ce journal versionné, ajouter `--no-log` : la commande ci-dessus doit redonner 92,64 % sur la validation. Les scripts n'écrasent jamais un fichier existant sans `--overwrite`, et `train_model.py` refuse d'écrire dans `models/trained/`. `notebooks/06_final_results.ipynb` réentraîne la configuration retenue et vérifie que l'on retrouve exactement le modèle et les résultats publiés (17 vérifications).
 
 ### Tests
 
