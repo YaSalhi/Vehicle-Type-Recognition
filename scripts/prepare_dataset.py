@@ -13,7 +13,8 @@ Utilisation (depuis la racine du projet) :
    deux lignes du split (sinon : mauvaise version du dataset), labels connus
    du mapping. Le split et le mapping sont créés s'ils n'existent pas.
 3. --export : écrit data/processed/<train|validation|test>/arrays.npz
-   (X, y, paths, class_names), avec le prétraitement commun.
+   (X, y, paths, class_names), avec le prétraitement commun, et les mêmes
+   images en PNG dans data/processed/<train|validation|test>/<classe>/.
 
 Code de sortie : 0 si tout est correct, 1 sinon.
 """
@@ -47,6 +48,7 @@ from src.data import (  # noqa: E402
     load_splits,
     save_class_mapping,
     save_processed,
+    save_processed_images,
     save_splits,
     split_dataset,
 )
@@ -204,6 +206,8 @@ def export_arrays(root: Path, splits_csv: Path, mapping_json: Path, out_root: Pa
         rel_paths = [Path(p).relative_to(root).as_posix() for p in part["path"]]
         out = save_processed(name, X, y, rel_paths, classes, out_root)
         print(f"[export] {shown(out)} : X={X.shape} {X.dtype}, y={y.shape}")
+        img_dir = save_processed_images(name, X, rel_paths, out_root)
+        print(f"[export] {shown(img_dir)} : {len(X)} images PNG")
 
 
 # --------------------------------------------------------------------------

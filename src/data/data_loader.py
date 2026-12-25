@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from PIL import Image
 
 from src.data.data_cleaner import clean_dataset
 from src.data.data_splitter import SEED, load_splits, save_splits, split_dataset
@@ -167,6 +168,21 @@ def save_processed(
         out, X=X, y=y, paths=np.array(paths, dtype=str), class_names=np.array(class_names, dtype=str)
     )
     return out
+
+
+def save_processed_images(
+    split: str,
+    X: np.ndarray,
+    paths: list[str],
+    processed_root: str | Path = PROCESSED_ROOT,
+) -> Path:
+    """Écrit chaque image prétraitée en PNG : <split>/<classe>/<nom>.png."""
+    out_dir = _processed_file(split, processed_root).parent
+    for x, rel in zip(X, paths):
+        out = out_dir / Path(rel).with_suffix(".png")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(np.rint(x[..., 0] * 255).astype(np.uint8)).save(out)
+    return out_dir
 
 
 def load_processed(
