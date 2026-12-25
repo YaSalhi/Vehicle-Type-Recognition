@@ -6,7 +6,7 @@ Chaque image est convertie en niveaux de gris de 64 × 64 pixels. Nous en calcul
 
 Évalué une seule fois sur 720 images de test, le modèle atteint 93,1 % de précision (intervalle de confiance à 95 % : 91,0 – 94,7 %). C'est un niveau comparable au réseau convolutif léger des auteurs du dataset (92,9 %), mais inférieur à leur réseau VGG16 affiné (99,2 %). Le modèle occupe 1,3 Mo et classe une image en 0,5 ms environ. Les erreurs portent surtout sur les paires camion / minibus et pick-up / voiture.
 
-Le système est livré avec une application web qui classe une image, une photo de webcam ou une vidéo sur une zone fixe, et qui signale les prédictions hésitantes. Il est couvert par 210 tests automatiques. Sa principale limite est que toutes les images viennent d'une seule caméra : les performances sur d'autres prises de vue restent à mesurer.
+Le système est livré avec une application web qui classe une image, une photo de webcam ou une vidéo sur une zone fixe, et qui signale les prédictions hésitantes. Il est couvert par 214 tests automatiques. Sa principale limite est que toutes les images viennent d'une seule caméra. Sur des images de test perturbées, le modèle résiste au flou, à la compression et au bruit, mais il est très sensible au cadrage et à l'orientation : un véhicule vu dans l'autre sens n'est reconnu qu'à 30 %.
 
 **Mots-clés :** reconnaissance de véhicules, transformée en cosinus discrète, machine à vecteurs de support, classification d'images, vision par ordinateur.
 
@@ -18,6 +18,6 @@ Each image is converted to a 64 × 64 grayscale image. We compute its global dis
 
 Evaluated once on 720 test images, the model reaches 93.1 % accuracy (95 % confidence interval: 91.0–94.7 %). This is comparable to the lightweight convolutional network of the dataset authors (92.9 %), but below their fine-tuned VGG16 (99.2 %). The model takes 1.3 MB and classifies an image in about 0.5 ms. Most errors involve the truck/minibus and pickup/car pairs.
 
-The system comes with a web application that classifies an image, a webcam photo or a video within a fixed region, and flags uncertain predictions. It is covered by 210 automated tests. Its main limitation is that all images come from a single camera: performance on other viewpoints remains to be measured.
+The system comes with a web application that classifies an image, a webcam photo or a video within a fixed region, and flags uncertain predictions. It is covered by 214 automated tests. Its main limitation is that all images come from a single camera. On perturbed test images, the model is robust to blur, compression and noise, but very sensitive to framing and orientation: a vehicle facing the other way is recognized only 30 % of the time.
 
 **Keywords:** vehicle recognition, discrete cosine transform, support vector machine, image classification, computer vision.

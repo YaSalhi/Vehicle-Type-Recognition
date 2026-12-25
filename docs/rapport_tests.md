@@ -16,7 +16,7 @@ Commande : `python -m pytest` depuis la racine du dépôt.
 
 ## 2. Résultat global
 
-**210 tests, 210 réussis, 0 échec, 0 ignoré**, en 75 s environ.
+**214 tests, 214 réussis, 0 échec, 0 ignoré**, en 80 s environ.
 
 Les tests qui ont besoin du modèle final ou des images brutes sont **ignorés** (et non en échec) si ces fichiers sont absents, par exemple sur un clone sans les données. Sur un tel clone, il reste les tests sur données synthétiques.
 
@@ -33,6 +33,7 @@ Les tests qui ont besoin du modèle final ou des images brutes sont **ignorés**
 | `test_utils.py` | 9 | Chemins, configuration de l'application (`VTR_*`), journalisation |
 | `test_application.py` | 34 | Interface image (lecture, EXIF, refus dont image démesurée, ROI), vidéo (vidéo synthétique, lissage, export annoté, vidéo de démonstration), webcam simulée, application Streamlit lancée sans navigateur |
 | `test_systeme.py` | 16 | Un test (ou plus) par critère d'acceptation, par les commandes qu'un utilisateur lance réellement (section 3) |
+| `test_robustesse.py` | 4 | Fonctions de perturbation de `scripts/evaluate_robustness.py` (taille conservée, décalage exact, pas de bande noire) et cohérence des résultats publiés avec l'évaluation finale |
 
 ## 3. Critères d'acceptation
 
@@ -66,7 +67,7 @@ Les critères sont ceux de `docs/project_specification.md`.
 
 - **Vraie caméra** : le script `run_webcam.py` (fenêtre OpenCV, sélection de la ROI à la souris) n'a pas été essayé avec une webcam. Seule la logique de traitement est testée.
 - **Vraies vidéos de trafic** : la partie vidéo est testée sur des vidéos fabriquées à partir d'images du dataset. Rien ne garantit les performances sur des vidéos prises par une autre caméra.
-- **Robustesse aux changements de conditions** (autre angle, autre éclairage, flou) : non mesurée. Toutes les images du dataset viennent du même dispositif ; c'est la principale limite du modèle (chapitre 6).
+- **Robustesse sur de vraies images d'autres caméras** : non mesurée. Les perturbations simulées (`scripts/evaluate_robustness.py`, chapitre 6, section 6.5.4) montrent une forte sensibilité au cadrage et à l'orientation. Toutes les images du dataset viennent du même dispositif ; c'est la principale limite du modèle (chapitre 6).
 - **Navigateurs** : l'interface n'a été testée que sans navigateur (`streamlit.testing`) et par le point de santé du serveur, pas par des clics réels.
 - **Téléversement dans l'application** : `streamlit.testing` ne simule pas `st.file_uploader` ni `st.camera_input`. La fonction derrière (`read_image`) est testée directement avec des octets, des chemins et des fichiers.
 

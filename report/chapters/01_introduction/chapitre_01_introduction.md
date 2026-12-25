@@ -43,8 +43,9 @@ Les images utilisées compliquent la tâche. Elles sont petites (100 × 100 pixe
 - Une **analyse des coefficients DCT** (compaction de l'énergie, pouvoir discriminant par classe) qui justifie la sélection de 64 coefficients basse fréquence dans l'ordre zigzag (chapitre 4).
 - Un **réglage des hyperparamètres par validation croisée**, avec la règle « un écart-type » pour préférer un modèle simple (chapitre 6).
 - Une **précision de 93,1 % sur l'ensemble de test** (IC 95 % : 91,0 – 94,7 %), du même ordre que le réseau convolutif léger proposé par les auteurs du dataset (92,9 %) [3]. Elle reste en dessous de leur réseau VGG16 affiné (99,2 %).
+- Une **mesure de robustesse** sur des images de test perturbées : le modèle résiste au flou, à la compression et au bruit, mais il est très sensible au cadrage et à l'orientation du véhicule.
 - Un **indicateur d'hésitation** fondé sur l'écart entre les deux meilleurs scores du SVM. Sur la validation, les images signalées sont mal classées environ cinq fois plus souvent que les autres.
-- Une **application Streamlit** (image, photo webcam, vidéo sur une zone fixe), couverte par 210 tests automatiques, dont un test par critère d'acceptation du projet.
+- Une **application Streamlit** (image, photo webcam, vidéo sur une zone fixe), couverte par 214 tests automatiques, dont un test par critère d'acceptation du projet.
 
 ## 1.5 Organisation du travail
 

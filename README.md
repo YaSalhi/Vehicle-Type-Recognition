@@ -18,7 +18,7 @@ Six classes : `bike`, `car`, `juggernaut` (poids lourd articulé), `minibus`, `p
 
 Les confusions les plus fréquentes concernent les paires `pickup` / `car` et `truck` / `minibus`. La prédiction prend environ 0,5 ms par image. Le détail est dans le chapitre 6 du rapport et dans `notebooks/05_model_evaluation.ipynb`.
 
-> **Limite principale.** Toutes les images du dataset viennent d'une seule caméra de surveillance fixe (une place de Konya, en Turquie) : même angle, même fond. Les performances sur des photos prises sous un autre angle ou dans un autre décor n'ont pas été mesurées et seront probablement plus basses. Le système **classe** une image qui contient un seul véhicule déjà recadré : il ne **détecte** pas les véhicules dans une scène.
+> **Limite principale.** Toutes les images du dataset viennent d'une seule caméra de surveillance fixe (une place de Konya, en Turquie) : même angle, même fond. Sur les images de test perturbées (`python scripts/evaluate_robustness.py`), le modèle résiste au flou, à la compression JPEG et au bruit, mais un décalage de 10 % du cadrage lui coûte 23 points et un véhicule vu dans l'autre sens n'est reconnu qu'à 30 %. Les performances sur des photos prises sous un autre angle ou dans un autre décor seront donc nettement plus basses. Le système **classe** une image qui contient un seul véhicule déjà recadré : il ne **détecte** pas les véhicules dans une scène.
 
 ## Installation
 
@@ -99,7 +99,7 @@ python scripts/evaluate_model.py --split test                               # mo
 ### Tests
 
 ```bash
-python -m pytest                             # 210 tests, environ 1 minute
+python -m pytest                             # 214 tests, environ 1 minute
 python -m pytest tests/test_systeme.py       # critères d'acceptation seulement
 ```
 
