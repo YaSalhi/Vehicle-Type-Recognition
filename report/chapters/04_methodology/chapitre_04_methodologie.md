@@ -114,7 +114,7 @@ $$
 F_j = \frac{\sum_{k} n_k \left(\mu_{k,j} - \mu_j\right)^2}{\sum_{k} \sum_{i \in k} \left(x_{i,j} - \mu_{k,j}\right)^2}
 $$
 
-où $x_{i,j}$ est la valeur du coefficient *j* pour l'image *i*, $\mu_{k,j}$ sa moyenne dans la classe *k* (qui compte $n_k$ images) et $\mu_j$ sa moyenne générale. Un rapport élevé signifie que le coefficient prend des valeurs différentes selon la classe et voisines à l'intérieur d'une classe. Le calcul porte sur les 256 coefficients globaux de plus basse fréquence (carré 16 × 16), regroupés par tranches dans l'ordre zigzag (tableau 4.3).
+où $x_{i,j}$ est la valeur du coefficient *j* pour l'image *i*, $\mu_{k,j}$ sa moyenne dans la classe *k* (qui compte $n_k$ images) et $\mu_j$ sa moyenne générale. Un rapport élevé signifie que le coefficient prend des valeurs différentes selon la classe et voisines à l'intérieur d'une classe. Le calcul porte sur les 256 coefficients globaux du carré 16 × 16 de plus basse fréquence, ordonnés en zigzag et regroupés par tranches (tableau 4.3). Jusqu'au rang 119, cet ordre coïncide avec le parcours zigzag de toute la matrice ; au-delà, la dernière tranche du tableau en diffère légèrement.
 
 **Tableau 4.3 — Rapport de Fisher moyen par tranche de coefficients zigzag (DCT globale, ensemble d'entraînement)**
 
@@ -200,7 +200,7 @@ $$
 
 où $\mu_j$ et $\sigma_j$ sont la moyenne et l'écart-type du coefficient *j* **sur les images d'entraînement uniquement**. Ces deux valeurs sont apprises une fois, puis appliquées telles quelles aux images de validation, de test et de l'application.
 
-Le noyau RBF repose sur une distance euclidienne, à laquelle chaque coefficient contribue en proportion de sa dispersion. Parmi les 64 coefficients retenus, l'écart-type va de 3,7 pour le DC à environ 1,3 pour les rangs 1 à 15 et 0,6 pour les rangs 16 à 63. Sans standardisation, la distance serait dominée par le DC et les tout premiers coefficients, et les rangs 16 à 63, qui portent encore une information discriminante (tableau 4.3), compteraient peu. Lors des premiers essais, la standardisation a apporté 1,6 point de précision sur l'ensemble de validation (85,8 % contre 84,2 %).
+Le noyau RBF repose sur une distance euclidienne, à laquelle chaque coefficient contribue en proportion de sa dispersion. Parmi les 64 coefficients retenus, l'écart-type va de 3,7 pour le DC à environ 1,3 pour les rangs 1 à 15 et 0,6 pour les rangs 16 à 63. Sans standardisation, la distance serait dominée par le DC et les tout premiers coefficients, et les rangs 16 à 63, qui portent encore une information discriminante (tableau 4.3), compteraient peu. Lors des premiers essais, la standardisation a apporté 1,7 point de précision sur l'ensemble de validation (85,8 % contre 84,2 %).
 
 ## 4.5 Pipeline
 
@@ -314,7 +314,7 @@ Enfin, le notebook 06 réentraîne la configuration retenue et vérifie que l'on
 - **Sensibilité à la position.** La DCT globale décrit l'image entière : un même véhicule décalé ou à une autre échelle dans l'image donne des coefficients différents. La méthode fonctionne ici parce que les véhicules sont recadrés et vus sous le même angle (chapitre 3) ; elle serait moins robuste sur des images prises sous d'autres points de vue.
 - **Information limitée.** Garder 64 coefficients de basse fréquence élimine volontairement les détails fins, comme les roues, les vitrages ou les inscriptions, qui pourraient aider à séparer des classes proches comme `pickup` et `truck`. L'image est en outre en niveaux de gris (chapitre 3).
 - **Grille discrète.** *C* et γ n'ont été cherchés que sur 5 valeurs chacun ; un réglage plus fin pourrait gagner quelques dixièmes de point, du même ordre que l'incertitude des mesures.
-- **Choix sur l'ensemble de validation lors des premiers essais.** L'étape 2 a sélectionné la meilleure configuration parmi 21 sur le même ensemble de validation, ce qui rend son score légèrement optimiste. C'est pour cette raison que le choix final repose sur la validation croisée et que l'estimation finale vient du test.
+- **Choix sur l'ensemble de validation lors des premiers essais.** L'étape 2 a sélectionné la meilleure configuration parmi 21 essais (18 configurations distinctes, la référence ayant été répétée) sur le même ensemble de validation, ce qui rend son score légèrement optimiste. C'est pour cette raison que le choix final repose sur la validation croisée et que l'estimation finale vient du test.
 - **Un seul découpage.** Toutes les mesures reposent sur un seul découpage aléatoire des données, issues d'une seule caméra. Elles ne disent pas comment le modèle se comporterait sur des images d'une autre source.
 - **Pas de probabilités.** Le SVM fournit une classe et des scores, mais pas de probabilité calibrée. Obtenir une probabilité demanderait une étape de calibration supplémentaire.
 

@@ -82,7 +82,7 @@ La DCT par blocs atteint au mieux 89,3 %, avec 1 ou 2 coefficients par bloc, et 
 La meilleure configuration de cette étape est la DCT globale avec 64 coefficients, RBF et *C* = 10 : **92,2 %** sur la validation (F1 macro 0,922). Deux réserves empêchent toutefois de la retenir telle quelle :
 
 - **γ dépend de *n*.** Avec `gamma="scale"`, γ vaut 1/*n* : 0,016 pour 64 coefficients, 0,004 pour 256. La baisse observée au-delà de 64 coefficients peut donc venir en partie d'un γ trop petit, et non du nombre de coefficients lui-même.
-- **Sélection sur la validation.** La meilleure des 21 configurations a été choisie d'après son score sur la validation, ce qui rend ce score optimiste.
+- **Sélection sur la validation.** Le meilleur des 21 essais (18 configurations distinctes) a été choisi d'après son score sur la validation, ce qui rend ce score optimiste.
 
 La recherche suivante règle donc *n*, *C* et γ conjointement, par validation croisée sur l'ensemble d'entraînement.
 
@@ -110,9 +110,11 @@ Le tableau 6.4 donne, pour chaque sélection de coefficients, le couple (*C*, γ
 | Globale | 64 | 3 | 0,02 | 89,6 % | 1,1 | 99,5 % |
 | Globale | 80 | 10 | 0,01 | **89,7 %** | 1,4 | 99,9 % |
 | Globale | 96 | 10 | 0,01 | 89,4 % | 1,7 | 100 % |
-| Globale | 128 | 30 | 0,01 | 89,2 % | 1,3 | 100 % |
+| Globale | 128 | 10 ¹ | 0,01 | 89,2 % | 1,3 | 100 % |
 | Blocs 8 × 8 | 1 par bloc | 10 | 0,02 | 86,4 % | 1,3 | 99,9 % |
 | Blocs 8 × 8 | 2 par bloc | 30 | 0,01 | 86,5 % | 1,2 | 100 % |
+
+¹ À égalité exacte avec *C* = 30 et *C* = 100 (même précision et même écart-type) : on indique le plus petit *C*, le plus régulier.
 
 ![Figure 6.2 — Recherche des hyperparamètres](../../figures/svm_grid_search.png)
 
@@ -204,9 +206,9 @@ Les 50 erreurs de test se concentrent sur quelques paires de classes (tableau 6.
 | Autres (`car` / `minibus`, `bike` / `minibus`, `juggernaut` / `pickup`) | 4 | 2, 1 et 1 |
 | **Total** | **50** | |
 
-Ces paires correspondent aux ressemblances relevées lors de l'exploration du dataset (chapitre 3, section 3.3.2) : petits camions et pick-up, utilitaires et minibus, porteurs et poids lourds articulés. À l'inverse, certaines confusions sont absentes du test : aucune voiture n'y est prise pour un poids lourd, et aucun deux-roues pour une voiture.
+L'exploration du dataset (chapitre 3, section 3.3.2) laissait prévoir des confusions entre `truck` et `pickup`, qui se retrouvent ici, et entre `car` et `minibus`, qui restent rares (2 erreurs). Elle n'avait pas anticipé les deux autres paires importantes : `truck` / `minibus` (camions à caisse fermée proches des fourgons) et `juggernaut` / `truck` (porteurs et poids lourds articulés). À l'inverse, certaines confusions sont absentes du test : aucune voiture n'y est prise pour un poids lourd, et aucun deux-roues pour une voiture.
 
-D'un ensemble à l'autre, les paires confondues sont les mêmes, mais leur ordre change. En validation, les confusions les plus fréquentes étaient `pickup` → `car` (7) et `truck` → `juggernaut` (7) ; en test, ce sont `truck` → `minibus` (8) et `car` → `pickup` (7). Avec 2 à 8 erreurs par case, ces variations s'expliquent par le hasard de l'échantillonnage. Il ne faut donc pas sur-interpréter l'ordre exact des confusions.
+D'un ensemble à l'autre, les paires confondues sont les mêmes, mais leur ordre change. En validation, les confusions les plus fréquentes étaient `pickup` → `car` (7) et `truck` → `juggernaut` (7) ; en test, ce sont `truck` → `minibus` (8) et `car` → `pickup` (7). Avec 1 à 8 erreurs par case, ces variations s'expliquent par le hasard de l'échantillonnage. Il ne faut donc pas sur-interpréter l'ordre exact des confusions.
 
 ### 6.4.4 Analyse des erreurs
 
@@ -233,7 +235,7 @@ La prédiction prend environ **0,54 ms par image** (DCT, standardisation et SVM,
 
 ### 6.5.1 Ce qui a le plus compté
 
-Parmi tous les choix testés, **la sélection des coefficients DCT** est celui qui a le plus d'effet. Passer de 256 à 64 coefficients a fait gagner plus de 6 points lors des premiers essais (85,8 % à 92,2 %), alors que le choix du noyau RBF plutôt que polynomial en apportait environ 7, et la standardisation 1,6. Une fois γ correctement réglé, l'effet du nombre de coefficients s'atténue entre 64 et 128, mais garder peu de coefficients reste utile : à précision égale, le modèle est plus simple et plus rapide. Ce résultat valide la démarche du chapitre 4 : choisir les coefficients d'après leur pouvoir discriminant plutôt que d'après l'énergie conservée. 64 coefficients conservent seulement 70 % de l'énergie hors DC, mais l'essentiel de l'information qui distingue les classes.
+Parmi tous les choix testés, **la sélection des coefficients DCT** est celui qui a le plus d'effet. Passer de 256 à 64 coefficients a fait gagner plus de 6 points lors des premiers essais (85,8 % à 92,2 %), alors que le choix du noyau RBF plutôt que polynomial en apportait environ 7, et la standardisation 1,7. Une fois γ correctement réglé, l'effet du nombre de coefficients s'atténue entre 64 et 128, mais garder peu de coefficients reste utile : à précision égale, le modèle est plus simple et plus rapide. Ce résultat valide la démarche du chapitre 4 : choisir les coefficients d'après leur pouvoir discriminant plutôt que d'après l'énergie conservée. 64 coefficients conservent seulement 70 % de l'énergie hors DC, mais l'essentiel de l'information qui distingue les classes.
 
 Le réglage conjoint de γ et du nombre de coefficients a aussi évité une conclusion erronée. Les premiers essais semblaient montrer un optimum marqué à 64 coefficients ; la recherche sur grille montre qu'il s'agissait en partie d'un effet de γ, et que les performances sont en réalité stables entre 64 et 128 coefficients.
 
@@ -259,7 +261,7 @@ Le modèle atteint 99,5 % sur l'ensemble d'entraînement, contre 93,1 % sur le t
 - **Une seule caméra.** Toutes les images, y compris celles du test, proviennent de la même caméra, avec le même angle et le même fond. Les 93,1 % mesurés valent pour des images de cette origine. Rien ne garantit ce niveau de précision avec une autre caméra, un autre point de vue ou d'autres conditions d'éclairage ; une baisse importante est probable.
 - **Vues proches d'un même véhicule.** Les images sont extraites de vidéos, sans identifiant de séquence. Des vues proches d'un même véhicule peuvent se trouver à la fois dans l'ensemble d'entraînement et dans celui de test, ce qui peut rendre le résultat légèrement optimiste (chapitre 3, section 3.7).
 - **Incertitude statistique.** Avec 720 images de test, la précision est connue à environ ± 2 points (intervalle de 91,0 à 94,7 %). Les différences de quelques images entre classes ou entre paires de confusions ne sont pas significatives.
-- **Un seul découpage.** Les résultats reposent sur un seul découpage aléatoire des données. Un autre découpage donnerait des chiffres un peu différents, de l'ordre de l'écart-type observé entre les plis de la validation croisée (1 à 1,5 point).
+- **Un seul découpage.** Les résultats reposent sur un seul découpage aléatoire des données. Un autre découpage donnerait des chiffres un peu différents, de l'ordre de l'écart-type observé entre les plis de la validation croisée (1,1 à 1,7 point).
 - **Test utilisé une seule fois.** Le test a servi à évaluer la configuration retenue, et à elle seule. Toute modification ultérieure du modèle devrait être choisie par validation croisée ou sur l'ensemble de validation, et non d'après les résultats présentés ici.
 
 ## 6.7 Conclusion

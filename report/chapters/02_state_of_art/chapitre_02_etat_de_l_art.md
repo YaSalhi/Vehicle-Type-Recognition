@@ -94,7 +94,7 @@ Pour un projet dont l'objectif est d'étudier une chaîne de traitement maîtris
 
 ## 2.7 Datasets publics
 
-Le tableau 2.1 résume les datasets examinés lors du choix des données. La comparaison détaillée, avec les licences, est dans le chapitre 3 et dans `docs/dataset_selection.md`.
+Le tableau 2.1 résume les datasets examinés lors du choix des données. La comparaison détaillée, avec les licences, se trouve dans `docs/dataset_selection.md` ; le chapitre 3 justifie le choix du dataset retenu.
 
 **Tableau 2.1 — Datasets publics de véhicules**
 

@@ -161,6 +161,10 @@ def render_image_tab(predictor) -> None:
                 f"Prédiction hésitante : écart de {result.margin:.2f} entre les deux premières classes "
                 f"(seuil {HESITATION_MARGIN:g}). Sur la validation, ces cas sont faux environ 3 fois sur 10."
             )
+        top_class = result.ranking[0][0]
+        if top_class != result.class_name:
+            st.info(f"Le meilleur score est celui de « {top_class} », mais le vote des 15 SVM binaires retient "
+                    f"« {result.class_name} » : les deux classes sont à égalité de votes ou presque.")
         st.image(model_view(result), caption="Ce que voit le modèle (64 × 64, niveaux de gris)", width=192)
         st.caption(f"Prétraitement et prédiction : {result.elapsed_ms:.1f} ms")
 
@@ -168,8 +172,9 @@ def render_image_tab(predictor) -> None:
     table = scores_table(result)
     st.bar_chart(table, x="classe", y="score", horizontal=True, sort=False)
     st.dataframe(table, hide_index=True)
-    st.caption("Les scores sont ceux du SVM (forme « un contre tous ») : le plus élevé désigne la classe prédite. "
-               "Ce ne sont pas des probabilités.")
+    st.caption("Les scores sont ceux du SVM (forme « un contre tous ») : nombre de duels gagnés contre les autres "
+               "classes, corrigé de la confiance. Le plus élevé désigne presque toujours la classe prédite ; en cas "
+               "d'égalité de votes, les deux peuvent différer. Ce ne sont pas des probabilités.")
 
 
 # ----------------------------------------------------------------------

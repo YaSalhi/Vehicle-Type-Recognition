@@ -137,7 +137,7 @@ predictor.predict_batch([img1, img2, ...])   # plusieurs images ou ROI d'une tra
 | Autre (float d'une autre taille, autre type) | `ValueError` ou `TypeError` avec un message explicite |
 
 - **Sortie** : `Prediction(class_index, class_name, scores, probabilities)`. `class_index` est un indice de `class_mapping.json` ; les noms viennent de la fiche JSON du modèle.
-- **Signification de `scores`** : sortie de `decision_function` du SVC (forme « un contre tous », 6 valeurs). Le score le plus élevé indique la classe la plus probable, et l'écart entre les deux premiers renseigne sur l'hésitation du modèle. **Ce n'est pas une probabilité** : l'application ne doit pas l'afficher en pourcentage. `probabilities` vaut `None` pour le modèle actuel.
+- **Signification de `scores`** : sortie de `decision_function` du SVC (forme « un contre tous », 6 valeurs). Chaque score vaut le nombre de duels « un contre un » gagnés par la classe, corrigé de la confiance des SVM binaires (au plus ±1/3). Le score le plus élevé désigne presque toujours `class_name` (classe du vote) ; en cas d'égalité de votes, les deux peuvent différer (4 images sur 720 en validation comme en test, toutes signalées comme hésitantes). L'écart entre les deux premiers renseigne sur l'hésitation du modèle. **Ce n'est pas une probabilité** : l'application ne doit pas l'afficher en pourcentage. `probabilities` vaut `None` pour le modèle actuel.
 - **Ligne de commande** : `python scripts/predict_image.py image.jpg [--json]`.
 - **Contrôle** : `tests/test_model_predictor.py` vérifie que, depuis les fichiers image bruts, le module redonne les prédictions de l'évaluation finale (notebook 05).
 
