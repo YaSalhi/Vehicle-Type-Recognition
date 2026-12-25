@@ -1,0 +1,13 @@
+# Page de titre du rapport : à compléter ou corriger par l'équipe (champs marqués « à compléter »).
+# Utilisé par scripts/build_report.py.
+title: "Reconnaissance du type de véhicule par transformée en cosinus discrète et machine à vecteurs de support"
+subtitle: "Projet de Vision par ordinateur — Master MAICS, semestre 3"
+author:
+  - "MOUNIB Yahya"
+  - "SALHI Yassine"
+  - "BENMAZZANE Nissrine"
+supervisor: "à compléter"
+institution: "à compléter (établissement)"
+academic_year: "2026-2027"
+date: "Décembre 2026"
+lang: fr-FR

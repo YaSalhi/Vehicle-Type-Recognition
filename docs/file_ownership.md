@@ -88,6 +88,9 @@
 | `app.py` | Relier l'interface au service de prédiction | Application principale |
 | `requirements.txt` | Maintenir la liste commune des dépendances validées | Environnement reproductible |
 | `README.md` | Maintenir les instructions générales et de lancement | Guide d'utilisation |
+| `scripts/build_report.py` | Assembler le rapport final (bibliographie commune, DOCX, PDF) | Rapport final |
+| `report/front/` | Page de titre, résumé et abstract | Pages liminaires du rapport |
+| `scripts/make_application_figures.py` | Produire les figures du chapitre 5 | Figures de l'application |
 | `tests/test_application.py` | Vérifier les scénarios de l'application (image, vidéo, webcam, Streamlit) | Tests d'intégration applicative |
 | `tests/test_systeme.py` | Vérifier chaque critère d'acceptation sur le système complet (T14) | Tests système |
 | `docs/rapport_tests.md` | Documenter l'environnement, les résultats et les limites des tests (T14) | Compte rendu des tests |
