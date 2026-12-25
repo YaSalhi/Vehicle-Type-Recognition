@@ -292,7 +292,10 @@ def render_about_tab() -> None:
         "- **Classification, pas détection** : l'image doit contenir un seul véhicule, déjà recadré.\n"
         "- **Une seule caméra** à l'entraînement : les résultats peuvent être nettement moins bons sur des photos "
         "prises sous un autre angle ou dans un autre décor.\n"
-        "- Les classes proches (`truck` / `minibus`, `car` / `pickup`) sont les plus souvent confondues."
+        "- Les classes proches (`truck` / `minibus`, `car` / `pickup`) sont les plus souvent confondues.\n"
+        "- Les **scores** affichés sont les sorties de décision du SVM : ce ne sont pas des probabilités. "
+        "Quand les deux meilleurs scores sont proches (écart < 1), l'application signale une hésitation : "
+        "sur la validation, ces images sont mal classées environ 5 fois plus souvent que les autres (29 % contre 6 %)."
     )
     st.caption("Projet de Vision par ordinateur — MAICS S3. Dataset : Tas et al., 2022 (Zenodo 6634554, CC-BY 4.0).")
 

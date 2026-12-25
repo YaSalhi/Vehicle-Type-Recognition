@@ -74,8 +74,8 @@
 | Fichier / dossier | Action attendue | Livrable / résultat |
 |---|---|---|
 | `src/application/image_interface.py` | Préparer l'interface de prédiction sur image | Interface image |
-| `src/application/video_processor.py` | Préparer le traitement vidéo par ROI si l'extension est retenue | Démonstration vidéo facultative |
-| `src/application/webcam_processor.py` | Préparer le traitement webcam par ROI si l'extension est retenue | Démonstration webcam facultative |
+| `src/application/video_processor.py` | Traitement vidéo sur une ROI fixe (D009) : une trame sur N, vote glissant, export annoté, vidéo de démonstration | Démonstration vidéo facultative (réalisée par le Membre 2, à relire) |
+| `src/application/webcam_processor.py` | Traitement d'un flux webcam sur une ROI (D009) | Démonstration webcam facultative (réalisée par le Membre 2, à relire) |
 | `src/utils/config.py` | Centraliser les paramètres applicatifs convenus | Configuration commune |
 | `src/utils/paths.py` | Centraliser les chemins du projet | Gestion des chemins |
 | `src/utils/logger.py` | Définir la journalisation applicative si nécessaire | Journaux applicatifs |
@@ -84,10 +84,13 @@
 | `scripts/train_model.py` | Préparer le point d'entrée d'entraînement avec le Membre 2 | Commande d'entraînement |
 | `scripts/evaluate_model.py` | Préparer le point d'entrée d'évaluation avec le Membre 2 | Commande d'évaluation |
 | `scripts/run_application.py` | Préparer le lancement de l'application | Commande d'exécution |
+| `scripts/run_webcam.py` | Lancer la classification en direct sur la webcam (OpenCV) | Commande de démonstration webcam |
 | `app.py` | Relier l'interface au service de prédiction | Application principale |
 | `requirements.txt` | Maintenir la liste commune des dépendances validées | Environnement reproductible |
 | `README.md` | Maintenir les instructions générales et de lancement | Guide d'utilisation |
-| `tests/test_application.py` | Vérifier les scénarios de l'application | Tests d'intégration applicative |
+| `tests/test_application.py` | Vérifier les scénarios de l'application (image, vidéo, webcam, Streamlit) | Tests d'intégration applicative |
+| `tests/test_systeme.py` | Vérifier chaque critère d'acceptation sur le système complet (T14) | Tests système |
+| `docs/rapport_tests.md` | Documenter l'environnement, les résultats et les limites des tests (T14) | Compte rendu des tests |
 
 ## 4. Fichiers et dossiers partagés
 
