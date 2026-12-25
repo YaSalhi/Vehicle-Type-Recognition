@@ -9,6 +9,7 @@ pipeline enregistré et le module `src.models.model_predictor`.
 """
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -267,9 +268,16 @@ def render_video_tab(predictor) -> None:
     st.markdown("**Prédiction lissée au fil de la vidéo**")
     st.scatter_chart(rows, x="temps_s", y="classe_lissée")
     st.dataframe(rows, hide_index=True, height=240)
-    out = Path(tempfile.gettempdir()) / "vtr_video_annotee.mp4"
-    write_annotated_video(path, out, result)
-    st.download_button("Télécharger la vidéo annotée", out.read_bytes(), file_name="video_annotee.mp4", mime="video/mp4")
+    # fichier propre à cette analyse : deux sessions simultanées ne s'écrasent pas
+    fd, name = tempfile.mkstemp(suffix=".mp4", prefix="vtr_annotee_")
+    os.close(fd)
+    out = Path(name)
+    try:
+        write_annotated_video(path, out, result)
+        data = out.read_bytes()
+    finally:
+        out.unlink(missing_ok=True)
+    st.download_button("Télécharger la vidéo annotée", data, file_name="video_annotee.mp4", mime="video/mp4")
 
 
 def read_image_from_bgr(frame):
