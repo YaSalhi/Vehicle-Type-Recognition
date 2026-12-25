@@ -10,6 +10,7 @@ pipeline enregistré et le module `src.models.model_predictor`.
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -30,6 +31,15 @@ from src.application import (  # noqa: E402
     read_image,
     roi_from_fractions,
     scores_table,
+)
+from src.application.video_processor import (  # noqa: E402
+    VideoInputError,
+    box_from_fractions,
+    build_demo_video,
+    classify_video,
+    read_frame,
+    video_info,
+    write_annotated_video,
 )
 from src.utils import PREDICTIONS_DIR, RAW_DATASET_DIR, load_config  # noqa: E402
 
@@ -82,7 +92,14 @@ def render_sidebar(predictor) -> None:
 # ----------------------------------------------------------------------
 def choose_image():
     """Image téléversée ou exemple du jeu de test ; renvoie (image PIL, légende, vraie classe éventuelle)."""
-    source = st.radio("Source de l'image", ["Téléverser une image", "Exemple du jeu de test"], horizontal=True)
+    source = st.radio("Source de l'image", ["Téléverser une image", "Exemple du jeu de test", "Photo (webcam)"],
+                      horizontal=True)
+    if source == "Photo (webcam)":
+        shot = st.camera_input("Photographier le véhicule")
+        if shot is None:
+            st.info("Autorisez l'accès à la caméra puis prenez une photo du véhicule.")
+            return None, None, None
+        return read_image(shot, max_bytes=CONFIG.max_upload_bytes, filename="webcam.jpg"), "photo webcam", None
     if source == "Téléverser une image":
         uploaded = st.file_uploader("Image contenant un seul véhicule",
                                     type=[e.lstrip(".") for e in CONFIG.image_extensions],
@@ -156,6 +173,106 @@ def render_image_tab(predictor) -> None:
 
 
 # ----------------------------------------------------------------------
+# Onglet vidéo (extension facultative)
+# ----------------------------------------------------------------------
+def _temp_video(name: str, data: bytes) -> str:
+    """Écrit la vidéo téléversée dans un fichier temporaire (une fois par fichier)."""
+    key = f"video::{name}::{len(data)}"
+    if key not in st.session_state:
+        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=Path(name).suffix or ".mp4")
+        tmp.write(data)
+        tmp.close()
+        st.session_state[key] = tmp.name
+    return st.session_state[key]
+
+
+def _demo_video() -> tuple[str, tuple[int, int, int, int], list[str]] | None:
+    """Vidéo de démonstration fabriquée à partir d'une image de test par classe."""
+    examples = test_examples()
+    if examples.empty:
+        return None
+    if "demo_video" not in st.session_state:
+        chosen = examples[examples["correct"]].groupby("vraie").head(1)
+        out = Path(tempfile.gettempdir()) / "vtr_demo_video.mp4"
+        box = build_demo_video([RAW_DATASET_DIR / p for p in chosen["path"]], out)
+        st.session_state["demo_video"] = (str(out), box, list(chosen["vraie"]))
+    return st.session_state["demo_video"]
+
+
+def render_video_tab(predictor) -> None:
+    st.subheader("Classer une vidéo dans une zone d'intérêt")
+    st.caption("Extension facultative : chaque trame échantillonnée est recadrée sur la zone choisie puis classée. "
+               "Il n'y a ni détection ni suivi : le véhicule doit se trouver dans la zone.")
+    source = st.radio("Source de la vidéo", ["Téléverser une vidéo", "Vidéo de démonstration"], horizontal=True,
+                      key="video_source")
+    default_box, expected = None, None
+    if source == "Téléverser une vidéo":
+        uploaded = st.file_uploader("Vidéo", type=[e.lstrip(".") for e in CONFIG.video_extensions], key="video_file")
+        if uploaded is None:
+            st.info("Téléversez une vidéo (mp4, avi, mov, mkv).")
+            return
+        path = _temp_video(uploaded.name, uploaded.getvalue())
+    else:
+        demo = _demo_video()
+        if demo is None:
+            st.warning("Vidéo de démonstration indisponible : les images brutes sont absentes.")
+            return
+        path, default_box, expected = demo
+        st.caption("Une image de test par classe, dans l'ordre : " + ", ".join(expected) + ". Le véhicule change "
+                   "toutes les 1,5 s : la classe majoritaire n'a donc pas de sens ici, regardez plutôt la frise. "
+                   "Le vote glissant retarde chaque changement de quelques trames.")
+
+    try:
+        info = video_info(path)
+        first = read_frame(path, 0)
+    except VideoInputError as e:
+        st.error(str(e))
+        return
+    st.caption(f"{info.width} × {info.height} px, {info.fps:.1f} images/s, {info.n_frames} trames ({info.duration_s:.1f} s)")
+
+    w, h = info.width, info.height
+    d = default_box or (0, 0, w, h)
+    c1, c2 = st.columns(2)
+    x0, x1 = c1.slider("Zone horizontale (%)", 0, 100, (round(100 * d[0] / w), round(100 * d[2] / w)), key="vx")
+    y0, y1 = c2.slider("Zone verticale (%)", 0, 100, (round(100 * d[1] / h), round(100 * d[3] / h)), key="vy")
+    c3, c4 = st.columns(2)
+    step = c3.slider("Analyser une trame sur", 1, 30, CONFIG.video_frame_step, key="vstep")
+    window = c4.slider("Vote sur les dernières prédictions", 1, 15, CONFIG.smoothing_window, key="vwin")
+    try:
+        roi = box_from_fractions(w, h, x0 / 100, y0 / 100, x1 / 100, y1 / 100)
+    except VideoInputError as e:
+        st.error(str(e))
+        return
+    st.image(draw_roi(read_image_from_bgr(first), roi), caption="Première trame et zone analysée", width=480)
+
+    if not st.button("Analyser la vidéo", type="primary"):
+        return
+    with st.spinner("Analyse des trames…"):
+        try:
+            result = classify_video(path, predictor, roi=roi, step=step, max_frames=CONFIG.video_max_frames,
+                                    smoothing_window=window)
+        except VideoInputError as e:
+            st.error(str(e))
+            return
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Classe majoritaire", result.majority)
+    m2.metric("Accord des trames", f"{100 * result.agreement:.0f} %")
+    m3.metric("Trames analysées", len(result.frames))
+    rows = pd.DataFrame(result.to_rows())
+    st.markdown("**Prédiction lissée au fil de la vidéo**")
+    st.scatter_chart(rows, x="temps_s", y="classe_lissée")
+    st.dataframe(rows, hide_index=True, height=240)
+    out = Path(tempfile.gettempdir()) / "vtr_video_annotee.mp4"
+    write_annotated_video(path, out, result)
+    st.download_button("Télécharger la vidéo annotée", out.read_bytes(), file_name="video_annotee.mp4", mime="video/mp4")
+
+
+def read_image_from_bgr(frame):
+    from PIL import Image
+    return Image.fromarray(frame[..., ::-1].copy())
+
+
+# ----------------------------------------------------------------------
 # Onglet « À propos »
 # ----------------------------------------------------------------------
 def render_about_tab() -> None:
@@ -189,9 +306,11 @@ def main() -> None:
         st.error(str(e))
         st.stop()
     render_sidebar(predictor)
-    tab_image, tab_about = st.tabs(["Image", "À propos"])
+    tab_image, tab_video, tab_about = st.tabs(["Image", "Vidéo", "À propos"])
     with tab_image:
         render_image_tab(predictor)
+    with tab_video:
+        render_video_tab(predictor)
     with tab_about:
         render_about_tab()
 

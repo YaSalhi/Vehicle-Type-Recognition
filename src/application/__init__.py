@@ -14,6 +14,21 @@ from src.application.image_interface import (
     scores_table,
     validate_roi,
 )
+from src.application.video_processor import (
+    FrameResult,
+    VideoInfo,
+    VideoInputError,
+    VideoResult,
+    annotate_frame,
+    box_from_fractions,
+    build_demo_video,
+    classify_video,
+    read_frame,
+    smooth_labels,
+    video_info,
+    write_annotated_video,
+)
+from src.application.webcam_processor import WebcamClassifier, centered_box
 
 __all__ = [
     "CLASS_LABELS",
@@ -29,4 +44,18 @@ __all__ = [
     "roi_from_fractions",
     "scores_table",
     "validate_roi",
+    "FrameResult",
+    "VideoInfo",
+    "VideoInputError",
+    "VideoResult",
+    "annotate_frame",
+    "box_from_fractions",
+    "build_demo_video",
+    "classify_video",
+    "read_frame",
+    "smooth_labels",
+    "video_info",
+    "write_annotated_video",
+    "WebcamClassifier",
+    "centered_box",
 ]
