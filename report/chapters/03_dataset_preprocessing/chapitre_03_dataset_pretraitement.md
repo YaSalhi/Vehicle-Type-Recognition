@@ -170,15 +170,43 @@ Chaque image devient ainsi un tableau de forme (64, 64, 1). Pour l'ensemble d'en
 
 **Figure 3.5 — Une image d'entraînement par classe, avant (100 × 100, RGB) et après prétraitement (64 × 64, niveaux de gris, [0, 1]).**
 
+**Principe du redimensionnement.** Réduire une image revient à remplacer chaque petit groupe de pixels voisins par une moyenne, dans laquelle les pixels les plus proches comptent le plus. Le rapport entre les deux tailles est de 100 / 64 = 1,5625. Le centre du nouveau pixel numéro *i* se situe donc à la position (*i* + 0,5) × 1,5625 dans l'image d'origine. Chaque pixel d'origine reçoit un poids qui diminue avec sa distance *d* à ce centre :
+
+*poids = 1 − d / 1,5625* (et 0 si *d* dépasse 1,5625).
+
+Les poids sont ensuite divisés par leur somme, pour que leur total soit égal à 1. Le tableau 3.6 donne l'exemple du nouveau pixel numéro 10, dont le centre se situe à la position 10,5 × 1,5625 ≈ 16,41. Le pixel 15 y pèse plus que le pixel 17, car il est plus proche de ce centre.
+
+**Tableau 3.6 — Calcul des poids pour le nouveau pixel numéro 10, sur un axe**
+
+| Pixel d'origine | Position du centre | Distance *d* | Poids brut | Poids final |
+|---|---:|---:|---:|---:|
+| 15 | 15,5 | 0,91 | 0,42 | 25 % |
+| 16 | 16,5 | 0,09 | 0,94 | 57 % |
+| 17 | 17,5 | 1,09 | 0,30 | 18 % |
+
+L'image ayant deux dimensions, le calcul se fait en deux étapes successives : la première réduit la largeur (100 × 100 vers 64 × 100, en largeur × hauteur), la seconde part de ce résultat et réduit la hauteur (64 × 100 vers 64 × 64). Le tableau 3.7 illustre ce calcul sur un groupe de 3 × 3 pixels, avec les poids du tableau 3.6 dans les deux directions.
+
+**Tableau 3.7 — Exemple de calcul d'un nouveau pixel à partir de 3 × 3 pixels (valeurs fictives)**
+
+| Ligne | Gauche (25 %) | Centre (57 %) | Droite (18 %) | Étape 1 : moyenne horizontale |
+|---|---:|---:|---:|---:|
+| Haut (25 %) | 100 | 120 | 200 | 129,4 |
+| Milieu (57 %) | 110 | 130 | 210 | 139,4 |
+| Bas (18 %) | 90 | 100 | 180 | 111,9 |
+
+Étape 2, moyenne verticale : 0,25 × 129,4 + 0,57 × 139,4 + 0,18 × 111,9 ≈ **132**.
+
+Les neuf pixels sont ainsi remplacés par un seul, de valeur 132. La forme générale du véhicule est conservée, mais les différences entre pixels voisins, c'est-à-dire les détails les plus fins, sont atténuées.
+
 ### 3.6.2 Justification des choix
 
 **Niveaux de gris.** La DCT est appliquée à une seule composante d'intensité. Le passage en niveaux de gris divise par trois le volume de données et concentre l'information sur la forme et les contours du véhicule. En contrepartie, l'information de couleur est perdue ; elle est peu pertinente ici, la couleur d'un véhicule ne dépendant pas de son type.
 
-**Taille 64 × 64.** La réduction de 100 × 100 à 64 × 64 supprime environ 59 % des pixels (4 096 au lieu de 10 000), ce qui accélère l'extraction des caractéristiques et l'entraînement du SVM, tout en conservant la silhouette du véhicule (figure 3.5). Le côté de 64 pixels est en outre un multiple de 8, ce qui permet un découpage exact en blocs de 8 × 8 si cette option est retenue pour la DCT (chapitre 4). La taille reste un paramètre (`IMG_SIZE`) et peut être modifiée si les expériences le justifient.
+**Taille 64 × 64.** La réduction de 100 × 100 à 64 × 64 supprime environ 59 % des pixels (4 096 au lieu de 10 000), ce qui réduit la mémoire nécessaire et le coût du calcul de la DCT, tout en conservant la silhouette du véhicule (figure 3.5). Le coût d'entraînement du SVM dépend, lui, du nombre de coefficients DCT retenus et non directement de la taille de l'image. Le côté de 64 pixels est en outre un multiple de 8, ce qui permet un découpage exact en blocs de 8 × 8 si cette option est retenue pour la DCT (chapitre 4). La taille reste un paramètre (`IMG_SIZE`) et peut être modifiée si les expériences le justifient.
 
 **Interpolation bilinéaire.** Elle évite l'effet d'escalier de l'interpolation au plus proche voisin, qui ajouterait des hautes fréquences artificielles et perturberait les coefficients DCT.
 
-**Normalisation dans [0, 1].** Elle met toutes les images à la même échelle numérique, condition utile pour un SVM, qui est sensible à l'amplitude des caractéristiques. Une éventuelle standardisation des coefficients DCT eux-mêmes relève de la méthodologie (chapitre 4).
+**Normalisation dans [0, 1].** La division par 255 exprime les pixels dans une plage standard, indépendante du codage sur 8 bits, sans modifier leurs valeurs relatives. Elle ne corrige pas les différences d'éclairage entre images. La DCT étant linéaire, cette division multiplie tous les coefficients par un même facteur et ne rééquilibre pas leurs amplitudes. Or le SVM est sensible à ces écarts d'amplitude ; leur traitement par standardisation des coefficients DCT relève de la méthodologie (chapitre 4).
 
 ### 3.6.3 Effet sur la distribution des pixels
 

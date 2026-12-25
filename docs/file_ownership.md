@@ -24,7 +24,7 @@
 
 | Fichier / dossier | Action attendue | Livrable / résultat |
 |---|---|---|
-| `data/raw/dataset_primary/` | Alimenter localement avec le dataset principal, sans altérer les originaux | Dataset source local |
+| `data/raw/Dataset_Vehicles/` | Alimenter localement avec le dataset principal, sans altérer les originaux (D007) | Dataset source local |
 | `data/raw/dataset_secondary/` | Ajouter le dataset complémentaire si retenu | Dataset complémentaire local |
 | `data/interim/` | Conserver les résultats temporaires de préparation | Fichiers intermédiaires documentés |
 | `data/processed/train/` | Organiser les données d'entraînement selon le format retenu | Données train préparées |
@@ -67,25 +67,35 @@
 | `tests/test_svm_classifier.py` | Vérifier l'entraînement et les prédictions | Tests SVM |
 | `tests/test_model_predictor.py` | Vérifier le chargement et la prédiction | Tests du module modèle |
 | `scripts/predict_image.py` | Classer des images en ligne de commande avec le modèle final | Commande de prédiction |
+| `tests/test_scripts_model.py` | Vérifier les commandes d'entraînement et d'évaluation | Tests de `train_model.py` et `evaluate_model.py` |
+| `scripts/evaluate_robustness.py` | Mesurer la robustesse du modèle final à des perturbations des images de test | `results/metrics/robustesse_test.csv`, figure 6.5 |
+| `tests/test_robustesse.py` | Vérifier les perturbations et les résultats de robustesse | Tests de robustesse |
 
 ### Membre 3 — Application, intégration et livraison
 
 | Fichier / dossier | Action attendue | Livrable / résultat |
 |---|---|---|
 | `src/application/image_interface.py` | Préparer l'interface de prédiction sur image | Interface image |
-| `src/application/video_processor.py` | Préparer le traitement vidéo par ROI si l'extension est retenue | Démonstration vidéo facultative |
-| `src/application/webcam_processor.py` | Préparer le traitement webcam par ROI si l'extension est retenue | Démonstration webcam facultative |
+| `src/application/video_processor.py` | Traitement vidéo sur une ROI fixe (D009) : une trame sur N, vote glissant, export annoté, vidéo de démonstration | Démonstration vidéo facultative (réalisée par le Membre 2, à relire) |
+| `src/application/webcam_processor.py` | Traitement d'un flux webcam sur une ROI (D009) | Démonstration webcam facultative (réalisée par le Membre 2, à relire) |
 | `src/utils/config.py` | Centraliser les paramètres applicatifs convenus | Configuration commune |
 | `src/utils/paths.py` | Centraliser les chemins du projet | Gestion des chemins |
 | `src/utils/logger.py` | Définir la journalisation applicative si nécessaire | Journaux applicatifs |
+| `tests/test_utils.py` | Vérifier chemins, configuration et journalisation | Tests des utilitaires |
 | `scripts/prepare_dataset.py` | Préparer le point d'entrée de préparation des données avec le Membre 1 | Commande de préparation |
 | `scripts/train_model.py` | Préparer le point d'entrée d'entraînement avec le Membre 2 | Commande d'entraînement |
 | `scripts/evaluate_model.py` | Préparer le point d'entrée d'évaluation avec le Membre 2 | Commande d'évaluation |
 | `scripts/run_application.py` | Préparer le lancement de l'application | Commande d'exécution |
+| `scripts/run_webcam.py` | Lancer la classification en direct sur la webcam (OpenCV) | Commande de démonstration webcam |
 | `app.py` | Relier l'interface au service de prédiction | Application principale |
 | `requirements.txt` | Maintenir la liste commune des dépendances validées | Environnement reproductible |
 | `README.md` | Maintenir les instructions générales et de lancement | Guide d'utilisation |
-| `tests/test_application.py` | Vérifier les scénarios de l'application | Tests d'intégration applicative |
+| `scripts/build_report.py` | Assembler le rapport final (bibliographie commune, DOCX, PDF) | Rapport final |
+| `report/front/` | Page de titre, résumé et abstract | Pages liminaires du rapport |
+| `scripts/make_application_figures.py` | Produire les figures du chapitre 5 | Figures de l'application |
+| `tests/test_application.py` | Vérifier les scénarios de l'application (image, vidéo, webcam, Streamlit) | Tests d'intégration applicative |
+| `tests/test_systeme.py` | Vérifier chaque critère d'acceptation sur le système complet (T14) | Tests système |
+| `docs/rapport_tests.md` | Documenter l'environnement, les résultats et les limites des tests (T14) | Compte rendu des tests |
 
 ## 4. Fichiers et dossiers partagés
 

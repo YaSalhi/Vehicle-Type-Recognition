@@ -95,7 +95,9 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 - **Risque restant :** les images viennent d'une même caméra et n'ont pas d'identifiant de séquence. Des images quasi identiques, prises à des instants proches, peuvent se trouver dans des ensembles différents (par exemple car59 et car60). Ce risque est à mentionner dans le rapport.
 - **Métadonnées :** source, nettoyage et effectifs sont dans `data/metadata/dataset_info.json`.
 
-## 5. Configuration initiale à décider
+## 5. Configuration retenue
+
+> Ce tableau était la liste des choix à faire au démarrage ; il donne maintenant la décision prise pour chacun et son statut (voir `decision_log.md`).
 
 | Paramètre | Décision de l'équipe |
 |---|---|
@@ -108,7 +110,7 @@ Tout changement de l'une de ces valeurs passe par `docs/decision_log.md`. Il obl
 | Noyaux SVM | Essayés en T09 (notebook 04) : linéaire 74–76 %, polynomial 73–78 %, RBF 85–92 % sur val ; RBF retenu. Proposé (D005) : RBF, C = 3, gamma = 0,02, après `StandardScaler` ; configuration complète dans `src.models.RETAINED_CONFIG` |
 | Stratégie de validation | Appliqué en T10 : recherche des paramètres par validation croisée stratifiée à 5 plis sur `train` (graine 42), choix par la règle « un écart-type », confirmation sur `val` ; `test` utilisé une seule fois, pour l'évaluation finale (T11) |
 | Format du modèle final | `models/trained/dct_svm_pipeline.joblib` : pipeline scikit-learn complet (DCT → StandardScaler → SVC), chargé par `joblib.load`. Entrée : `preprocess_image(image)[None]`, tableau `(1, 64, 64, 1)` ; sortie : indice de classe de `class_mapping.json`. Fiche `dct_svm_pipeline.json` à côté (configuration, classes, versions, résultats). L'application le charge avec `load_predictor` (§5 bis). Pas de probabilité : le SVC n'est pas calibré |
-| Extension vidéo/webcam | À décider |
+| Extension vidéo/webcam | Proposé (D009, à valider par le Membre 3) : ROI fixe choisie par l'utilisateur, une trame sur `step` (5 par défaut, au plus 300 trames), conversion BGR → RGB puis `VehiclePredictor.predict(..., bgr=True)`, vote majoritaire glissant sur les 5 dernières prédictions. Ni détection ni suivi. Voir §5 ter |
 
 ## 5 bis. Interface de prédiction fournie par le Membre 2
 
@@ -137,9 +139,34 @@ predictor.predict_batch([img1, img2, ...])   # plusieurs images ou ROI d'une tra
 | Autre (float d'une autre taille, autre type) | `ValueError` ou `TypeError` avec un message explicite |
 
 - **Sortie** : `Prediction(class_index, class_name, scores, probabilities)`. `class_index` est un indice de `class_mapping.json` ; les noms viennent de la fiche JSON du modèle.
-- **Signification de `scores`** : sortie de `decision_function` du SVC (forme « un contre tous », 6 valeurs). Le score le plus élevé indique la classe la plus probable, et l'écart entre les deux premiers renseigne sur l'hésitation du modèle. **Ce n'est pas une probabilité** : l'application ne doit pas l'afficher en pourcentage. `probabilities` vaut `None` pour le modèle actuel.
+- **Signification de `scores`** : sortie de `decision_function` du SVC (forme « un contre tous », 6 valeurs). Chaque score vaut le nombre de duels « un contre un » gagnés par la classe, corrigé de la confiance des SVM binaires (au plus ±1/3). Le score le plus élevé désigne presque toujours `class_name` (classe du vote) ; en cas d'égalité de votes, les deux peuvent différer (4 images sur 720 en validation comme en test, toutes signalées comme hésitantes). L'écart entre les deux premiers renseigne sur l'hésitation du modèle. **Ce n'est pas une probabilité** : l'application ne doit pas l'afficher en pourcentage. `probabilities` vaut `None` pour le modèle actuel.
 - **Ligne de commande** : `python scripts/predict_image.py image.jpg [--json]`.
 - **Contrôle** : `tests/test_model_predictor.py` vérifie que, depuis les fichiers image bruts, le module redonne les prédictions de l'évaluation finale (notebook 05).
+
+## 5 ter. Interfaces de l'application (Membre 3)
+
+> Réalisé par le Membre 2 le 25/12/2026, **à relire par le Membre 3**. Code dans `src/application/`, testé par `tests/test_application.py`.
+
+```python
+from src.application import read_image, classify_image, roi_from_fractions, get_predictor
+from src.application import classify_video, build_demo_video, write_annotated_video, WebcamClassifier
+
+predictor = get_predictor(chemin_du_modele)              # chargé une seule fois (cache)
+image = read_image(octets_ou_chemin, max_bytes=10 * 2**20, filename="photo.jpg")  # PIL RGB, ImageInputError sinon
+roi = roi_from_fractions(image.size, 0.1, 0.1, 0.9, 0.9) # (gauche, haut, droite, bas) en pixels
+result = classify_image(image, predictor, roi=roi)       # ImageResult
+result.class_name, result.ranking, result.margin, result.hesitant, result.model_input  # entrée 64 × 64 vue par le modèle
+
+video = classify_video("trafic.mp4", predictor, roi=(x0, y0, x1, y1), step=5, smoothing_window=5)
+video.majority, video.agreement, video.to_rows()         # classe majoritaire, part des trames d'accord, frise
+
+clf = WebcamClassifier(predictor, every=3, smoothing_window=5)
+trame_annotee, etiquette = clf.process_frame(trame_bgr)  # trame OpenCV (BGR)
+```
+
+- **Erreurs** : `ImageInputError` (image) et `VideoInputError` (vidéo) portent un message destiné à l'utilisateur ; l'application l'affiche tel quel.
+- **Hésitation** : `result.hesitant` vaut vrai si l'écart entre les deux meilleurs scores est inférieur à `HESITATION_MARGIN` (1,0, choisi sur la validation).
+- **Ordre ROI puis prétraitement** : la ROI est découpée dans l'image d'origine, puis l'image recadrée passe par `preprocess_image` (via `VehiclePredictor`).
 
 ## 6. Critère d'intégration
 
