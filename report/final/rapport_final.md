@@ -14,7 +14,7 @@ Chaque image est convertie en niveaux de gris de 64 × 64 pixels. Nous en calcul
 
 Évalué une seule fois sur 720 images de test, le modèle atteint 93,1 % de précision (intervalle de confiance à 95 % : 91,0 – 94,7 %). C'est un niveau comparable au réseau convolutif léger des auteurs du dataset (92,9 %), mais inférieur à leur réseau VGG16 affiné (99,2 %). Le modèle occupe 1,3 Mo et classe une image en 0,5 ms environ. Les erreurs portent surtout sur les paires camion / minibus et pick-up / voiture.
 
-Le système est livré avec une application web qui classe une image, une photo de webcam ou une vidéo sur une zone fixe, et qui signale les prédictions hésitantes. Il est couvert par 210 tests automatiques. Sa principale limite est que toutes les images viennent d'une seule caméra : les performances sur d'autres prises de vue restent à mesurer.
+Le système est livré avec une application web qui classe une image, une photo de webcam ou une vidéo sur une zone fixe, et qui signale les prédictions hésitantes. Il est couvert par 214 tests automatiques. Sa principale limite est que toutes les images viennent d'une seule caméra. Sur des images de test perturbées, le modèle résiste au flou, à la compression et au bruit, mais il est très sensible au cadrage et à l'orientation : un véhicule vu dans l'autre sens n'est reconnu qu'à 30 %.
 
 **Mots-clés :** reconnaissance de véhicules, transformée en cosinus discrète, machine à vecteurs de support, classification d'images, vision par ordinateur.
 
@@ -26,7 +26,7 @@ Each image is converted to a 64 × 64 grayscale image. We compute its global dis
 
 Evaluated once on 720 test images, the model reaches 93.1 % accuracy (95 % confidence interval: 91.0–94.7 %). This is comparable to the lightweight convolutional network of the dataset authors (92.9 %), but below their fine-tuned VGG16 (99.2 %). The model takes 1.3 MB and classifies an image in about 0.5 ms. Most errors involve the truck/minibus and pickup/car pairs.
 
-The system comes with a web application that classifies an image, a webcam photo or a video within a fixed region, and flags uncertain predictions. It is covered by 210 automated tests. Its main limitation is that all images come from a single camera: performance on other viewpoints remains to be measured.
+The system comes with a web application that classifies an image, a webcam photo or a video within a fixed region, and flags uncertain predictions. It is covered by 214 automated tests. Its main limitation is that all images come from a single camera. On perturbed test images, the model is robust to blur, compression and noise, but very sensitive to framing and orientation: a vehicle facing the other way is recognized only 30 % of the time.
 
 **Keywords:** vehicle recognition, discrete cosine transform, support vector machine, image classification, computer vision.
 
@@ -74,8 +74,9 @@ Les images utilisées compliquent la tâche. Elles sont petites (100 × 100 pixe
 - Une **analyse des coefficients DCT** (compaction de l'énergie, pouvoir discriminant par classe) qui justifie la sélection de 64 coefficients basse fréquence dans l'ordre zigzag (chapitre 4).
 - Un **réglage des hyperparamètres par validation croisée**, avec la règle « un écart-type » pour préférer un modèle simple (chapitre 6).
 - Une **précision de 93,1 % sur l'ensemble de test** (IC 95 % : 91,0 – 94,7 %), du même ordre que le réseau convolutif léger proposé par les auteurs du dataset (92,9 %) [3]. Elle reste en dessous de leur réseau VGG16 affiné (99,2 %).
+- Une **mesure de robustesse** sur des images de test perturbées : le modèle résiste au flou, à la compression et au bruit, mais il est très sensible au cadrage et à l'orientation du véhicule.
 - Un **indicateur d'hésitation** fondé sur l'écart entre les deux meilleurs scores du SVM. Sur la validation, les images signalées sont mal classées environ cinq fois plus souvent que les autres.
-- Une **application Streamlit** (image, photo webcam, vidéo sur une zone fixe), couverte par 210 tests automatiques, dont un test par critère d'acceptation du projet.
+- Une **application Streamlit** (image, photo webcam, vidéo sur une zone fixe), couverte par 214 tests automatiques, dont un test par critère d'acceptation du projet.
 
 ## 1.5 Organisation du travail
 
@@ -768,7 +769,7 @@ Enfin, le notebook 06 réentraîne la configuration retenue et vérifie que l'on
 
 ## 4.7 Limites de la méthode
 
-- **Sensibilité à la position.** La DCT globale décrit l'image entière : un même véhicule décalé ou à une autre échelle dans l'image donne des coefficients différents. La méthode fonctionne ici parce que les véhicules sont recadrés et vus sous le même angle (chapitre 3) ; elle serait moins robuste sur des images prises sous d'autres points de vue.
+- **Sensibilité à la position.** La DCT globale décrit l'image entière : un même véhicule décalé ou à une autre échelle dans l'image donne des coefficients différents. La méthode fonctionne ici parce que les véhicules sont recadrés et vus sous le même angle (chapitre 3) ; elle serait moins robuste sur des images prises sous d'autres points de vue. Le chapitre 6 (section 6.5.4) le mesure : un décalage de 10 % de la largeur fait perdre 23 points de précision, et un véhicule retourné horizontalement n'est plus reconnu qu'à 30 %.
 - **Information limitée.** Garder 64 coefficients de basse fréquence élimine volontairement les détails fins, comme les roues, les vitrages ou les inscriptions, qui pourraient aider à séparer des classes proches comme `pickup` et `truck`. L'image est en outre en niveaux de gris (chapitre 3).
 - **Grille discrète.** *C* et γ n'ont été cherchés que sur 5 valeurs chacun ; un réglage plus fin pourrait gagner quelques dixièmes de point, du même ordre que l'incertitude des mesures.
 - **Choix sur l'ensemble de validation lors des premiers essais.** L'étape 2 a sélectionné la meilleure configuration parmi 21 essais (18 configurations distinctes, la référence ayant été répétée) sur le même ensemble de validation, ce qui rend son score légèrement optimiste. C'est pour cette raison que le choix final repose sur la validation croisée et que l'estimation finale vient du test.
@@ -946,7 +947,7 @@ Cette extension a des limites claires :
 
 ## 5.8 Tests
 
-Le projet compte **210 tests automatiques**, tous réussis, exécutés par `python -m pytest` en une minute environ (tableau 5.5). Les tests qui ont besoin des images brutes ou du modèle final sont ignorés, et non en échec, quand ces fichiers sont absents.
+Le projet compte **214 tests automatiques**, tous réussis, exécutés par `python -m pytest` en une minute environ (tableau 5.5). Les tests qui ont besoin des images brutes ou du modèle final sont ignorés, et non en échec, quand ces fichiers sont absents.
 
 **Tableau 5.5 — Tests automatiques**
 
@@ -956,7 +957,7 @@ Le projet compte **210 tests automatiques**, tous réussis, exécutés par `pyth
 | Unitaire, méthode | `test_dct_extractor.py`, `test_svm_classifier.py`, `test_evaluation.py`, `test_model_comparator.py` | 62 | DCT inversible et conservant l'énergie, ordre zigzag de JPEG, pipeline dans l'ordre du contrat, intervalle de Wilson |
 | Module de prédiction et commandes | `test_model_predictor.py`, `test_scripts_model.py`, `test_utils.py` | 41 | Prédictions identiques à l'évaluation finale, la configuration retenue redonne le modèle final |
 | Application | `test_application.py` | 34 | Refus des entrées invalides, ROI appliquée avant le prétraitement, vidéo synthétique, webcam simulée, application lancée sans navigateur |
-| Système | `test_systeme.py` | 16 | Un test par critère d'acceptation, par les commandes qu'un utilisateur lance réellement |
+| Système | `test_systeme.py`, `test_robustesse.py` | 20 | Un test par critère d'acceptation, par les commandes qu'un utilisateur lance réellement ; outils de la mesure de robustesse |
 
 Les tests système vérifient les six critères d'acceptation du cahier des charges :
 1. une image fournie donne une classe ;
@@ -1227,19 +1228,50 @@ Ils donnent néanmoins un ordre de grandeur. Notre approche DCT + SVM, avec 64 c
 
 Le modèle atteint 99,5 % sur l'ensemble d'entraînement, contre 93,1 % sur le test, et utilise 63 % des images d'entraînement comme vecteurs de support. Ces deux indices montrent que la frontière de décision est complexe. La règle « un écart-type » a limité ce phénomène en préférant moins de coefficients et un *C* plus petit. La validation croisée montre toutefois qu'il n'existe pas, dans la grille explorée, de configuration nettement plus régulière qui serait aussi précise : à *C* = 1, la précision baisse.
 
+### 6.5.4 Robustesse à des perturbations des images
+
+Toutes les images viennent d'une seule caméra : les 93,1 % ne disent rien du comportement du modèle sur d'autres prises de vue. Faute d'un second dataset aux classes compatibles, nous avons mesuré sa sensibilité à des perturbations contrôlées. Chaque perturbation est appliquée aux 720 images de test brutes, avant le prétraitement commun, puis le modèle final, inchangé, les classe (`scripts/evaluate_robustness.py`, résultats dans `results/metrics/robustesse_test.csv`). Ces mesures ne servent à aucun choix : le modèle évalué reste celui de la section 6.4.
+
+**Tableau 6.9 — Précision du modèle final sur les images de test perturbées (720 images, IC 95 % de Wilson)**
+
+| Famille | Perturbation | Précision | IC 95 % |
+|---|---|---:|---|
+| — | Aucune (référence) | **93,1 %** | 91,0 – 94,7 % |
+| Géométrie | Symétrie horizontale (véhicule tourné dans l'autre sens) | **30,0 %** | 26,8 – 33,4 % |
+| Géométrie | Décalage horizontal de 5 % / 10 % / 20 % de la largeur | 86,8 % / 70,4 % / 41,5 % | — |
+| Géométrie | Recadrage plus serré (zoom × 1,2) / plus large (× 0,8) | 74,7 % / 76,0 % | — |
+| Géométrie | Rotation de 5° / 15° (coins remplis par la couleur du bord) | 90,4 % / 62,9 % | — |
+| Éclairage | Luminosité × 0,6 / × 1,4 | 78,8 % / 87,6 % | — |
+| Éclairage | Contraste × 0,6 | 86,2 % | 83,5 – 88,6 % |
+| Qualité | Flou gaussien de rayon 1 / 2 pixels | 93,3 % / 93,1 % | — |
+| Qualité | Compression JPEG, qualité 20 | 93,1 % | 91,0 – 94,7 % |
+| Qualité | Bruit gaussien, écart-type 15 niveaux de gris | 93,2 % | 91,1 – 94,8 % |
+
+![](../figures/robustesse_test.png)
+
+**Figure 6.5 — Précision du modèle final sur les images de test perturbées.** La ligne pointillée marque la précision sans perturbation.
+
+Trois enseignements se dégagent :
+
+- **Le modèle est insensible à la qualité de l'image.** Le flou, une forte compression JPEG et le bruit ne changent rien. C'est la conséquence directe de la méthode : ces dégradations touchent surtout les hautes fréquences, que les 64 coefficients retenus ignorent (chapitre 4, section 4.2.2).
+- **Il est très sensible à la géométrie.** Un décalage de 10 % de la largeur fait perdre 23 points, un recadrage différent environ 18 points, une rotation de 15° 30 points. La DCT globale décrit la répartition de l'intensité dans toute l'image : déplacer le véhicule change tous les coefficients (chapitre 4, section 4.7). Le résultat le plus frappant est celui de la **symétrie horizontale** : un véhicule tourné dans l'autre sens n'est plus reconnu qu'à 30 %, à peine plus que le hasard (16,7 %). Comme la caméra du dataset voit tous les véhicules sous le même angle, le modèle a appris leur orientation autant que leur forme.
+- **Il est moyennement sensible à l'éclairage.** Une image plus sombre (luminosité × 0,6) fait perdre 14 points. La standardisation porte sur les coefficients, et non sur l'image : elle ne compense pas un changement global de luminosité, qui modifie le coefficient DC et l'amplitude de tous les autres.
+
+Ces mesures confirment la limite principale du travail et la précisent. Le modèle convient à une caméra fixe, avec un cadrage semblable à celui de l'entraînement. Il ne convient pas à des photos prises librement. Deux améliorations simples en découlent (chapitre 7) : enrichir l'entraînement d'images retournées, décalées et assombries (augmentation de données), et normaliser la luminosité de l'image avant la DCT.
+
 ## 6.6 Limites des résultats
 
-- **Une seule caméra.** Toutes les images, y compris celles du test, proviennent de la même caméra, avec le même angle et le même fond. Les 93,1 % mesurés valent pour des images de cette origine. Rien ne garantit ce niveau de précision avec une autre caméra, un autre point de vue ou d'autres conditions d'éclairage ; une baisse importante est probable.
+- **Une seule caméra.** Toutes les images, y compris celles du test, proviennent de la même caméra, avec le même angle et le même fond. Les 93,1 % mesurés valent pour des images de cette origine. Rien ne garantit ce niveau de précision avec une autre caméra, un autre point de vue ou d'autres conditions d'éclairage ; une baisse importante est probable. La section 6.5.4 montre qu'un véhicule vu dans l'autre sens n'est reconnu qu'à 30 %, et qu'un décalage de 10 % du cadrage coûte 23 points.
 - **Vues proches d'un même véhicule.** Les images sont extraites de vidéos, sans identifiant de séquence. Des vues proches d'un même véhicule peuvent se trouver à la fois dans l'ensemble d'entraînement et dans celui de test, ce qui peut rendre le résultat légèrement optimiste (chapitre 3, section 3.7).
 - **Incertitude statistique.** Avec 720 images de test, la précision est connue à environ ± 2 points (intervalle de 91,0 à 94,7 %). Les différences de quelques images entre classes ou entre paires de confusions ne sont pas significatives.
 - **Un seul découpage.** Les résultats reposent sur un seul découpage aléatoire des données. Un autre découpage donnerait des chiffres un peu différents, de l'ordre de l'écart-type observé entre les plis de la validation croisée (1,1 à 1,7 point).
-- **Test utilisé une seule fois.** Le test a servi à évaluer la configuration retenue, et à elle seule. Toute modification ultérieure du modèle devrait être choisie par validation croisée ou sur l'ensemble de validation, et non d'après les résultats présentés ici.
+- **Test utilisé une seule fois pour l'évaluation.** Le test a servi à évaluer la configuration retenue, et à elle seule ; la mesure de robustesse (section 6.5.4) le réutilise sur ce même modèle, sans qu'aucun choix n'en découle. Toute modification ultérieure du modèle devrait être choisie par validation croisée ou sur l'ensemble de validation, et non d'après les résultats présentés ici.
 
 ## 6.7 Conclusion
 
 Les expériences ont conduit à une configuration simple : DCT globale de l'image 64 × 64, 64 premiers coefficients zigzag, standardisation et SVM à noyau RBF avec *C* = 3 et γ = 0,02. Évaluée une seule fois sur 720 images de test qui n'avaient servi à aucun choix, elle classe correctement **93,1 %** des images (intervalle de confiance à 95 % : 91,0 à 94,7 %), avec un F1 macro de 0,931.
 
-`bike` et `juggernaut` sont presque toujours reconnues. Les erreurs se concentrent sur des classes visuellement proches : `truck`, `minibus`, `pickup` et `car`. Le nombre de coefficients DCT est le paramètre le plus influent, et l'information utile se trouve bien dans les basses fréquences. Le modèle est léger et rapide, ce qui permet son intégration dans l'application décrite au chapitre 5. Ses performances restent à confirmer sur des images d'autres sources.
+`bike` et `juggernaut` sont presque toujours reconnues. Les erreurs se concentrent sur des classes visuellement proches : `truck`, `minibus`, `pickup` et `car`. Le nombre de coefficients DCT est le paramètre le plus influent, et l'information utile se trouve bien dans les basses fréquences. Le modèle est léger et rapide, ce qui permet son intégration dans l'application décrite au chapitre 5. Il résiste au flou, à la compression et au bruit, mais il est très sensible au cadrage et à l'orientation du véhicule (section 6.5.4) : ses performances restent à confirmer sur des images d'autres sources.
 
 
 # Chapitre 7 — Conclusion et perspectives
@@ -1265,7 +1297,7 @@ Les points saillants des expériences sont les suivants :
 Au-delà du score, le projet livre une chaîne logicielle complète et vérifiable :
 - un pipeline unique, partagé par l'évaluation et l'application ;
 - une application qui classe une image, une photo ou une vidéo sur une zone fixe, et signale les prédictions hésitantes ;
-- 210 tests automatiques, dont un par critère d'acceptation ;
+- 214 tests automatiques, dont un par critère d'acceptation ;
 - un journal des expériences et un journal des décisions ;
 - un notebook qui reproduit exactement le modèle et les résultats publiés.
 
@@ -1274,7 +1306,7 @@ Au-delà du score, le projet livre une chaîne logicielle complète et vérifiab
 Ces limites sont détaillées aux chapitres 3, 4 et 6. Les plus importantes sont les suivantes :
 
 - **Une seule caméra.** Toutes les images viennent d'une caméra de surveillance fixe, avec le même angle et le même fond. Les 93,1 % valent pour des images de cette origine ; sur une autre caméra, une baisse importante est probable. C'est la limite principale du travail.
-- **Une description globale de l'image.** La DCT globale dépend de la position, de l'échelle et de l'orientation du véhicule. La méthode suppose des véhicules recadrés et vus sous le même angle.
+- **Une description globale de l'image.** La DCT globale dépend de la position, de l'échelle et de l'orientation du véhicule. La méthode suppose des véhicules recadrés et vus sous le même angle. Sur les images de test perturbées (chapitre 6, section 6.5.4), un décalage de 10 % du cadrage coûte 23 points, et un véhicule vu dans l'autre sens n'est reconnu qu'à 30 %. À l'inverse, le flou, la compression et le bruit n'ont aucun effet.
 - **Des détails perdus.** Les 64 coefficients de basse fréquence et le passage en niveaux de gris éliminent des indices utiles pour séparer les classes proches, comme la benne d'un pick-up, le nombre d'essieux ou la couleur.
 - **Classification, pas détection.** Le système ne localise pas les véhicules. Dans une vidéo, l'utilisateur doit indiquer une zone fixe où passe un seul véhicule.
 - **Évaluation sur un seul découpage**, avec un risque de vues proches d'un même véhicule de part et d'autre du découpage, faute d'identifiant de séquence dans le dataset.
@@ -1284,8 +1316,8 @@ Ces limites sont détaillées aux chapitres 3, 4 et 6. Les plus importantes sont
 
 Les pistes ci-dessous sont classées de la plus simple à la plus ambitieuse.
 
-1. **Mesurer la robustesse sur d'autres caméras.** C'est la priorité. Les classes communes avec BIT-Vehicle ou MIO-TCD (voiture, bus ou minibus, pick-up, camion) permettraient de tester le modèle sans le réentraîner, et donc de chiffrer la baisse de précision hors de la caméra d'origine.
-2. **Augmenter les données d'entraînement** : petites translations, changements d'échelle, symétrie horizontale, variations de luminosité. Le modèle deviendrait moins sensible au cadrage, la principale faiblesse de la DCT globale.
+1. **Mesurer la robustesse sur d'autres caméras.** C'est la priorité : les perturbations simulées du chapitre 6 indiquent une forte sensibilité au cadrage et à l'orientation, qu'il faut confirmer sur de vraies images. Les classes communes avec BIT-Vehicle ou MIO-TCD (voiture, bus ou minibus, pick-up, camion) permettraient de tester le modèle sans le réentraîner, et donc de chiffrer la baisse de précision hors de la caméra d'origine.
+2. **Augmenter les données d'entraînement** : symétrie horizontale, petites translations, changements d'échelle, variations de luminosité. La mesure de robustesse du chapitre 6 en fait la piste la plus prometteuse : ajouter les images retournées devrait à elle seule corriger la chute à 30 % sur les véhicules vus dans l'autre sens. Une normalisation de la luminosité de l'image avant la DCT réduirait aussi la perte de 14 points observée sur les images assombries.
 3. **Enrichir les caractéristiques.** Plusieurs pistes sont possibles :
    - ajouter quelques coefficients DCT par blocs pour garder une information de position ;
    - combiner la DCT avec des descripteurs de forme (HOG) ou de texture (LBP) ;

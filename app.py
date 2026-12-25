@@ -304,7 +304,9 @@ def render_about_tab() -> None:
     st.markdown(
         "- **Classification, pas détection** : l'image doit contenir un seul véhicule, déjà recadré.\n"
         "- **Une seule caméra** à l'entraînement : les résultats peuvent être nettement moins bons sur des photos "
-        "prises sous un autre angle ou dans un autre décor.\n"
+        "prises sous un autre angle ou dans un autre décor. Sur des images de test retournées horizontalement "
+        "(véhicule dans l'autre sens), la précision tombe à 30 % ; un décalage du véhicule de 10 % de la largeur "
+        "lui fait perdre 23 points. Recadrez donc le véhicule au plus juste.\n"
         "- Les classes proches (`truck` / `minibus`, `car` / `pickup`) sont les plus souvent confondues.\n"
         "- Les **scores** affichés sont les sorties de décision du SVM : ce ne sont pas des probabilités. "
         "Quand les deux meilleurs scores sont proches (écart < 1), l'application signale une hésitation : "

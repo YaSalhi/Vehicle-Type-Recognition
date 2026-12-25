@@ -23,7 +23,7 @@ Les points saillants des expériences sont les suivants :
 Au-delà du score, le projet livre une chaîne logicielle complète et vérifiable :
 - un pipeline unique, partagé par l'évaluation et l'application ;
 - une application qui classe une image, une photo ou une vidéo sur une zone fixe, et signale les prédictions hésitantes ;
-- 210 tests automatiques, dont un par critère d'acceptation ;
+- 214 tests automatiques, dont un par critère d'acceptation ;
 - un journal des expériences et un journal des décisions ;
 - un notebook qui reproduit exactement le modèle et les résultats publiés.
 
@@ -32,7 +32,7 @@ Au-delà du score, le projet livre une chaîne logicielle complète et vérifiab
 Ces limites sont détaillées aux chapitres 3, 4 et 6. Les plus importantes sont les suivantes :
 
 - **Une seule caméra.** Toutes les images viennent d'une caméra de surveillance fixe, avec le même angle et le même fond. Les 93,1 % valent pour des images de cette origine ; sur une autre caméra, une baisse importante est probable. C'est la limite principale du travail.
-- **Une description globale de l'image.** La DCT globale dépend de la position, de l'échelle et de l'orientation du véhicule. La méthode suppose des véhicules recadrés et vus sous le même angle.
+- **Une description globale de l'image.** La DCT globale dépend de la position, de l'échelle et de l'orientation du véhicule. La méthode suppose des véhicules recadrés et vus sous le même angle. Sur les images de test perturbées (chapitre 6, section 6.5.4), un décalage de 10 % du cadrage coûte 23 points, et un véhicule vu dans l'autre sens n'est reconnu qu'à 30 %. À l'inverse, le flou, la compression et le bruit n'ont aucun effet.
 - **Des détails perdus.** Les 64 coefficients de basse fréquence et le passage en niveaux de gris éliminent des indices utiles pour séparer les classes proches, comme la benne d'un pick-up, le nombre d'essieux ou la couleur.
 - **Classification, pas détection.** Le système ne localise pas les véhicules. Dans une vidéo, l'utilisateur doit indiquer une zone fixe où passe un seul véhicule.
 - **Évaluation sur un seul découpage**, avec un risque de vues proches d'un même véhicule de part et d'autre du découpage, faute d'identifiant de séquence dans le dataset.
@@ -42,8 +42,8 @@ Ces limites sont détaillées aux chapitres 3, 4 et 6. Les plus importantes sont
 
 Les pistes ci-dessous sont classées de la plus simple à la plus ambitieuse.
 
-1. **Mesurer la robustesse sur d'autres caméras.** C'est la priorité. Les classes communes avec BIT-Vehicle ou MIO-TCD (voiture, bus ou minibus, pick-up, camion) permettraient de tester le modèle sans le réentraîner, et donc de chiffrer la baisse de précision hors de la caméra d'origine.
-2. **Augmenter les données d'entraînement** : petites translations, changements d'échelle, symétrie horizontale, variations de luminosité. Le modèle deviendrait moins sensible au cadrage, la principale faiblesse de la DCT globale.
+1. **Mesurer la robustesse sur d'autres caméras.** C'est la priorité : les perturbations simulées du chapitre 6 indiquent une forte sensibilité au cadrage et à l'orientation, qu'il faut confirmer sur de vraies images. Les classes communes avec BIT-Vehicle ou MIO-TCD (voiture, bus ou minibus, pick-up, camion) permettraient de tester le modèle sans le réentraîner, et donc de chiffrer la baisse de précision hors de la caméra d'origine.
+2. **Augmenter les données d'entraînement** : symétrie horizontale, petites translations, changements d'échelle, variations de luminosité. La mesure de robustesse du chapitre 6 en fait la piste la plus prometteuse : ajouter les images retournées devrait à elle seule corriger la chute à 30 % sur les véhicules vus dans l'autre sens. Une normalisation de la luminosité de l'image avant la DCT réduirait aussi la perte de 14 points observée sur les images assombries.
 3. **Enrichir les caractéristiques.** Plusieurs pistes sont possibles :
    - ajouter quelques coefficients DCT par blocs pour garder une information de position ;
    - combiner la DCT avec des descripteurs de forme (HOG) ou de texture (LBP) ;

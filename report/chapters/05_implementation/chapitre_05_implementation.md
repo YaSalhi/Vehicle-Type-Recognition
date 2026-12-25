@@ -167,7 +167,7 @@ Cette extension a des limites claires :
 
 ## 5.8 Tests
 
-Le projet compte **210 tests automatiques**, tous réussis, exécutés par `python -m pytest` en une minute environ (tableau 5.5). Les tests qui ont besoin des images brutes ou du modèle final sont ignorés, et non en échec, quand ces fichiers sont absents.
+Le projet compte **214 tests automatiques**, tous réussis, exécutés par `python -m pytest` en une minute environ (tableau 5.5). Les tests qui ont besoin des images brutes ou du modèle final sont ignorés, et non en échec, quand ces fichiers sont absents.
 
 **Tableau 5.5 — Tests automatiques**
 
@@ -177,7 +177,7 @@ Le projet compte **210 tests automatiques**, tous réussis, exécutés par `pyth
 | Unitaire, méthode | `test_dct_extractor.py`, `test_svm_classifier.py`, `test_evaluation.py`, `test_model_comparator.py` | 62 | DCT inversible et conservant l'énergie, ordre zigzag de JPEG, pipeline dans l'ordre du contrat, intervalle de Wilson |
 | Module de prédiction et commandes | `test_model_predictor.py`, `test_scripts_model.py`, `test_utils.py` | 41 | Prédictions identiques à l'évaluation finale, la configuration retenue redonne le modèle final |
 | Application | `test_application.py` | 34 | Refus des entrées invalides, ROI appliquée avant le prétraitement, vidéo synthétique, webcam simulée, application lancée sans navigateur |
-| Système | `test_systeme.py` | 16 | Un test par critère d'acceptation, par les commandes qu'un utilisateur lance réellement |
+| Système | `test_systeme.py`, `test_robustesse.py` | 20 | Un test par critère d'acceptation, par les commandes qu'un utilisateur lance réellement ; outils de la mesure de robustesse |
 
 Les tests système vérifient les six critères d'acceptation du cahier des charges :
 1. une image fournie donne une classe ;

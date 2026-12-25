@@ -68,6 +68,8 @@
 | `tests/test_model_predictor.py` | Vérifier le chargement et la prédiction | Tests du module modèle |
 | `scripts/predict_image.py` | Classer des images en ligne de commande avec le modèle final | Commande de prédiction |
 | `tests/test_scripts_model.py` | Vérifier les commandes d'entraînement et d'évaluation | Tests de `train_model.py` et `evaluate_model.py` |
+| `scripts/evaluate_robustness.py` | Mesurer la robustesse du modèle final à des perturbations des images de test | `results/metrics/robustesse_test.csv`, figure 6.5 |
+| `tests/test_robustesse.py` | Vérifier les perturbations et les résultats de robustesse | Tests de robustesse |
 
 ### Membre 3 — Application, intégration et livraison
 
