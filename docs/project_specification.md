@@ -26,6 +26,9 @@ Concevoir, entraîner et évaluer un système qui reçoit une image (ou une rég
 - Détection automatique de véhicules dans une scène, uniquement si le temps et les consignes pédagogiques le permettent. Cette extension exige un détecteur distinct ; elle ne fait pas partie du classificateur DCT + SVM de base.
 
 ## Décisions à valider collectivement
+
+> État au 25/12/2026 (détail dans `decision_log.md`) : dataset (D001), classes (D002), résolution et niveaux de gris (D003), format des données préparées (D006) **validés** ; découpage stratifié 70/15/15 appliqué (chapitre 3) ; coefficients DCT (D004), SVM et recherche d'hyperparamètres (D005), emplacement des données brutes (D007), interface Streamlit (D008) et démonstration vidéo/webcam facultative sur ROI fixe (D009) **proposés, à valider**.
+
 - Dataset principal et licence d'utilisation.
 - Noms définitifs des classes.
 - Résolution d'entrée.

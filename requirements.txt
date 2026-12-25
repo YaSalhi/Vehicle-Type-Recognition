@@ -1,12 +1,29 @@
-# Dépendances proposées — à figer collectivement avec des versions testées
-numpy
-opencv-python
-scikit-learn
-scipy
-pandas
-matplotlib
-seaborn
-joblib
-streamlit
-jupyter
-pytest
+# Versions testées le 25/12/2026 (Python 3.14, Windows 11) : 207 tests réussis.
+# Python 3.12 ou plus récent requis (NumPy, SciPy et scikit-learn à ces versions).
+# Installer avec : pip install -r requirements.txt
+
+# Calcul et apprentissage
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+joblib==1.6.0
+pandas==3.1.2
+
+# Images, vidéo et figures
+Pillow==13.0.0
+opencv-python==5.1.0.95
+matplotlib==3.11.2
+
+# Application
+streamlit==1.69.0
+
+# Tests
+pytest==9.2.0
+
+# Notebooks (exécution et régénération)
+ipykernel==7.4.0
+nbconvert==7.18.0
+nbformat==5.11.1
+
+# Assemblage du rapport (scripts/build_report.py) ; inclut pandoc
+pypandoc_binary==1.17

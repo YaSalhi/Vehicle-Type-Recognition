@@ -11,3 +11,6 @@
 - `report_plan.md` : rédaction et attribution des chapitres.
 - `git_workflow.md` : collaboration Git.
 - `architecture.md` : architecture fonctionnelle.
+- `rapport_tests.md` : compte rendu des tests (T14).
+- `plan_travail_final.md` : plan de travail de la phase finale (branches et tâches).
+- `project_tree.txt` : arborescence des fichiers versionnés.
