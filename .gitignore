@@ -27,3 +27,6 @@ __pycache__/
 .env
 .DS_Store
 Thumbs.db
+
+# Captures de la webcam (scripts/run_webcam.py, touche s)
+results/predictions/webcam_*.png
