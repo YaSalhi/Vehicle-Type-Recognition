@@ -167,6 +167,19 @@ def test_critere5_dependances_figees():
     packages = [l for l in lines if l and not l.startswith("#")]
     assert packages and all("==" in l for l in packages)
     names = {l.split("==")[0].lower() for l in packages}
+    # la version minimale de Python annoncée dans le README est compatible avec les dépendances installées
+    from importlib.metadata import PackageNotFoundError, metadata
+
+    readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+    announced = tuple(int(x) for x in re.search(r"Python (3\.\d+) ou plus récent", readme).group(1).split("."))
+    for name in names:
+        try:
+            spec = metadata(name).get("Requires-Python") or ""
+        except PackageNotFoundError:
+            continue
+        m = re.search(r">=\s*(3\.\d+)", spec)
+        if m:
+            assert announced >= tuple(int(x) for x in m.group(1).split(".")), (name, spec)
     assert {"numpy", "scipy", "scikit-learn", "pillow", "opencv-python", "pandas", "streamlit"} <= names
 
 

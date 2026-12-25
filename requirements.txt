@@ -1,4 +1,5 @@
 # Versions testées le 25/12/2026 (Python 3.14, Windows 11) : 207 tests réussis.
+# Python 3.12 ou plus récent requis (NumPy, SciPy et scikit-learn à ces versions).
 # Installer avec : pip install -r requirements.txt
 
 # Calcul et apprentissage
