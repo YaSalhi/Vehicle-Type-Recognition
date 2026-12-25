@@ -131,6 +131,8 @@ def read_image(source, max_bytes: int | None = None, filename: str | None = None
         with Image.open(io.BytesIO(data)) as img:
             img.load()
             img = ImageOps.exif_transpose(img)  # photos de téléphone : respecter l'orientation
+    except Image.DecompressionBombError as e:  # protection de Pillow contre les images démesurées
+        raise ImageInputError("Image trop grande (nombre de pixels excessif).") from e
     except (UnidentifiedImageError, OSError, SyntaxError) as e:
         raise ImageInputError("Le fichier n'est pas une image lisible.") from e
 

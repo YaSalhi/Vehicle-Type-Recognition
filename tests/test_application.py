@@ -100,6 +100,12 @@ def test_entrees_refusees(source, message):
         read_image(source)
 
 
+def test_image_demesuree_refusee(rgb_image, monkeypatch):
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1000)  # 160 × 120 dépasse alors 2 × la limite de Pillow
+    with pytest.raises(ImageInputError, match="trop grande"):
+        read_image(png_bytes(rgb_image))
+
+
 def test_refus_extension_taille_et_fichier_absent(rgb_image, tmp_path):
     with pytest.raises(ImageInputError, match="non pris en charge"):
         read_image(png_bytes(rgb_image), filename="video.mp4")
