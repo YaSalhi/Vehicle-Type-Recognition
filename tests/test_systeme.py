@@ -153,6 +153,23 @@ def test_critere5_scripts_documentes(script):
     assert "usage" in out.stdout.lower()
 
 
+def test_critere5_readme_cite_des_commandes_existantes():
+    readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+    cited = set(re.findall(r"scripts/(\w+\.py)", readme))
+    assert {"prepare_dataset.py", "train_model.py", "evaluate_model.py", "predict_image.py",
+            "run_application.py"} <= cited
+    for name in cited:
+        assert (PROJECT_ROOT / "scripts" / name).is_file(), name
+
+
+def test_critere5_dependances_figees():
+    lines = [l.strip() for l in (PROJECT_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()]
+    packages = [l for l in lines if l and not l.startswith("#")]
+    assert packages and all("==" in l for l in packages)
+    names = {l.split("==")[0].lower() for l in packages}
+    assert {"numpy", "scipy", "scikit-learn", "pillow", "opencv-python", "pandas", "streamlit"} <= names
+
+
 # ----------------------------------------------------------------------
 # Critère 6 : les limites sont dites, la classification n'est pas présentée comme une détection
 # ----------------------------------------------------------------------
