@@ -222,6 +222,11 @@ def build_reference_docx(pandoc: str, out: Path) -> None:
         '<w:bottom w:val="single" w:sz="8" w:space="0" w:color="404040"/>'
         '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="A0A0A0"/></w:tblBorders>', 1)
     styles = styles[:start] + block + styles[end:]
+    styles = styles.replace(
+        "</w:styles>",
+        '<w:style w:type="paragraph" w:customStyle="1" w:styleId="Bibliographie"><w:name w:val="Bibliographie"/>'
+        '<w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:before="0" w:after="160"/>'
+        '<w:ind w:left="397" w:hanging="397"/><w:jc w:val="left"/></w:pPr></w:style></w:styles>')
     files["word/styles.xml"] = styles.encode("utf-8")
 
     # numéro de page centré en pied de page
@@ -275,7 +280,10 @@ def assemble() -> tuple[str, str, Bibliography]:
     bibliography = "# Bibliographie {.unnumbered}\n\n" + bib.markdown() + "\n"
     body = "\n\n".join(chapters) + "\n\n" + bibliography
 
-    docx_source = "\n\n".join([title_page(meta), PAGE_BREAK, resume, PAGE_BREAK, TOC, body])
+    # bibliographie alignée à gauche dans le DOCX (justifiée, les DOI créent de grands blancs)
+    docx_body = "\n\n".join(chapters) + "\n\n# Bibliographie {.unnumbered}\n\n" + \
+        '::: {custom-style="Bibliographie"}\n' + bib.markdown() + "\n:::\n"
+    docx_source = "\n\n".join([title_page(meta), PAGE_BREAK, resume, PAGE_BREAK, TOC, docx_body])
     authors = meta.get("author", [])
     readable = "\n\n".join([
         f"# {meta['title']} {{.unnumbered}}",
